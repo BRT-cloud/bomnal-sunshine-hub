@@ -1,31 +1,53 @@
 /**
  * 봄날의 햇살 - 푸터 컴포넌트
  */
-import { Sparkles, Heart } from "lucide-react";
 
 export default function Footer() {
   return (
-    <footer className="mt-auto border-t border-border/60 bg-cream-dark/40 relative z-10">
-      <div className="container py-8">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+    <footer className="mt-auto border-t border-border/80 bg-card/70 relative z-10">
+      <div className="container py-7">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-3">
           {/* Left: Brand */}
-          <div className="flex items-center gap-2 text-sm font-bold text-foreground">
-            <span className="text-amber-500">☀️</span>
-            <span style={{ fontFamily: "var(--font-display)" }}>봄날의 햇살</span>
-            <span className="text-xs font-normal text-muted-foreground ml-1">
-              — 교사용 교육 도구 허브
+          <div className="flex items-center gap-2.5">
+            <svg
+              viewBox="0 0 24 24"
+              className="w-[18px] h-[18px] shrink-0"
+              aria-hidden="true"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="8.5"
+                fill="none"
+                stroke="#B87A14"
+                strokeWidth="1"
+                strokeOpacity="0.4"
+              />
+              <circle cx="12" cy="12" r="3.4" fill="#B87A14" />
+              <g stroke="#B87A14" strokeWidth="1.4" strokeLinecap="round">
+                <line x1="12" y1="2" x2="12" y2="5.5" />
+                <line x1="12" y1="18.5" x2="12" y2="22" />
+                <line x1="2" y1="12" x2="5.5" y2="12" />
+                <line x1="18.5" y1="12" x2="22" y2="12" />
+              </g>
+            </svg>
+            <span
+              className="text-[0.9375rem] font-bold text-foreground"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              봄날의 햇살
+            </span>
+            <span className="text-[0.8125rem] text-muted-foreground">
+              교사용 교육 도구 허브
             </span>
           </div>
 
-          {/* Center: Description */}
-          <p className="text-xs text-muted-foreground flex items-center gap-1 font-medium">
+          {/* Center & Right */}
+          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-5 text-[0.8125rem] text-muted-foreground">
             <span>배래쌤이 운영하는 도구 허브입니다</span>
-            <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500/20" />
-          </p>
-
-          {/* Right: Info */}
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground/70">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            <span className="hidden sm:inline text-border" aria-hidden="true">
+              |
+            </span>
             <span>어떤 브라우저에서도 그대로 이어집니다</span>
           </div>
         </div>

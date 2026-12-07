@@ -1,7 +1,7 @@
 /*
- * 봄날의 햇살 — 따뜻한 봄 그림책 테마
- * Brand Color: Sunbeam Ochre #D89B39
- * Typography: Gowun Batang (display), Gaegu (handwriting/accents), Noto Sans KR (body/UI)
+ * 봄날의 햇살 — Atelier Sunlight (모던 에디토리얼 햇살 아틀리에)
+ * Brand Color: Burnished Solar Ochre #B87A14
+ * Typography: Gowun Batang (masthead & wordmark only), Pretendard Variable (UI & body)
  */
 
 @import "tailwindcss";
@@ -35,46 +35,48 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Brand Custom Colors */
-  --color-sunbeam: #D89B39;
-  --color-sunbeam-light: #FCE8B8;
-  --color-sunbeam-dark: #A67324;
-  --color-cream: #FDF9F2;
-  --color-cream-dark: #F7EFE1;
-  --color-ink: #2C2416;
-  --color-ink-light: #5C4F3A;
-  --color-sage: #5F8752;
-  --color-coral: #D96B50;
-  --color-sky: #4A8FA9;
-  --color-lavender: #8675B8;
+  /* Brand & Architectural Stone Colors */
+  --color-sunbeam: #B87A14;
+  --color-sunbeam-hover: #94600C;
+  --color-sunbeam-soft: #FEF6E6;
+  --color-ink: #111827;
+  --color-ink-light: #525B6B;
+  --color-sage: #2F7D57;
+  --color-coral: #C84B4B;
+  --color-sky: #256F9C;
+  --color-lavender: #6454A4;
 
-  /* Font Families */
-  --font-display: "Gowun Batang", serif;
-  --font-hand: "Gaegu", cursive;
-  --font-body: "Noto Sans KR", sans-serif;
+  /* Font Families (Strictly 2 families) */
+  --font-display: "Gowun Batang", Georgia, serif;
+  --font-body: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Strict 3-size Body Scale */
+  --text-heading: 1.125rem;
+  --text-body: 0.9375rem;
+  --text-sm: 0.8125rem;
 }
 
 :root {
   --radius: 1rem;
-  --primary: #D89B39;
-  --primary-foreground: #FFFDF7;
-  --background: #FDF9F2;
-  --foreground: #2C2416;
+  --primary: #B87A14;
+  --primary-foreground: #FFFFFF;
+  --background: #F8F9FA;
+  --foreground: #111827;
   --card: #FFFFFF;
-  --card-foreground: #2C2416;
+  --card-foreground: #111827;
   --popover: #FFFFFF;
-  --popover-foreground: #2C2416;
-  --secondary: #F7EFE1;
-  --secondary-foreground: #5C4F3A;
-  --muted: #EFE6D5;
-  --muted-foreground: #7E705D;
-  --accent: #F7EFE1;
-  --accent-foreground: #2C2416;
-  --destructive: #D96B50;
-  --destructive-foreground: #FFFDF7;
-  --border: #E8DCC8;
-  --input: #E8DCC8;
-  --ring: #D89B39;
+  --popover-foreground: #111827;
+  --secondary: #F1F3F5;
+  --secondary-foreground: #334155;
+  --muted: #EEF0F3;
+  --muted-foreground: #525B6B;
+  --accent: #F1F3F5;
+  --accent-foreground: #111827;
+  --destructive: #C84B4B;
+  --destructive-foreground: #FFFFFF;
+  --border: #E4E7EC;
+  --input: #DDE1E7;
+  --ring: #B87A14;
 }
 
 /* ── Base Layer ──────────────────────────────────────────────── */
@@ -90,17 +92,21 @@
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-body);
-    line-height: 1.7;
-    font-size: 0.95rem;
+    font-size: var(--text-body);
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-display);
-    font-weight: 700;
-    line-height: 1.3;
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 600;
+    line-height: 1.35;
   }
 
   button:not(:disabled),
@@ -116,8 +122,8 @@
   }
 
   ::selection {
-    background-color: #FCE8B8;
-    color: #2C2416;
+    background-color: #FEF6E6;
+    color: #111827;
   }
 }
 
@@ -142,163 +148,85 @@
     .container {
       padding-left: 2rem;
       padding-right: 2rem;
-      max-width: 1240px;
+      max-width: 1200px;
     }
   }
 
-  /* Paper texture overlay */
-  .paper-texture {
-    background-image: 
-      radial-gradient(#e6dbca 0.75px, transparent 0.75px),
-      radial-gradient(#f0e5d4 0.75px, #fdf9f2 0.75px);
-    background-size: 30px 30px;
-    background-position: 0 0, 15px 15px;
+  /* Modern Architectural Gallery Card */
+  .tool-card {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    position: relative;
+    overflow: hidden;
+    --card-accent: #C2811A;
+    --card-accent-soft: #FEF6E6;
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.04),
+      0 4px 12px -2px rgba(15, 23, 42, 0.03);
+    transition:
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Cute Picture-book Card */
-  .spring-card {
-    @apply bg-card rounded-2xl relative transition-all duration-300;
-    border: 1.5px solid #E8DCC8;
-    box-shadow: 
-      0 3px 0 0 #E2D3BE,
-      0 6px 16px -2px rgba(44, 36, 22, 0.05);
+  .tool-card:hover {
+    transform: translateY(-2px);
+    border-color: #CBD2DC;
+    box-shadow:
+      0 2px 4px rgba(15, 23, 42, 0.04),
+      0 12px 24px -6px rgba(15, 23, 42, 0.08);
   }
 
-  .spring-card:hover {
-    transform: translateY(-4px) rotate(0.4deg);
-    border-color: #D89B39;
-    box-shadow: 
-      0 6px 0 0 #D89B39,
-      0 12px 24px -4px rgba(216, 155, 57, 0.15);
+  .tool-card:active {
+    transform: translateY(0);
   }
 
-  .spring-card:active {
-    transform: translateY(1px);
-    box-shadow: 0 2px 0 0 #D89B39;
+  /* Persisted Category Accent Mappings */
+  .strip-sunbeam {
+    --card-accent: #C2811A;
+    --card-accent-soft: #FEF6E6;
   }
 
-  /* Cute Washi Tape effect */
-  .washi-tape {
-    position: absolute;
-    top: -9px;
-    left: 50%;
-    transform: translateX(-50%) rotate(-1deg);
-    width: 68px;
-    height: 18px;
-    background: rgba(245, 223, 168, 0.75);
-    backdrop-filter: blur(2px);
-    border-left: 2px dashed rgba(216, 155, 57, 0.4);
-    border-right: 2px dashed rgba(216, 155, 57, 0.4);
-    box-shadow: 0 1px 3px rgba(44, 36, 22, 0.05);
-    z-index: 10;
-    pointer-events: none;
+  .strip-sage {
+    --card-accent: #2F7D57;
+    --card-accent-soft: #ECF7F1;
   }
 
-  /* Category color strips */
-  .strip-sunbeam { border-top: 4px solid #D89B39; }
-  .strip-sage { border-top: 4px solid #5F8752; }
-  .strip-sky { border-top: 4px solid #4A8FA9; }
-  .strip-coral { border-top: 4px solid #D96B50; }
-  .strip-lavender { border-top: 4px solid #8675B8; }
-
-  /* Eyebrow badge */
-  .spring-badge {
-    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold;
-    font-family: var(--font-hand);
-    font-size: 0.95rem;
-    letter-spacing: 0.02em;
+  .strip-sky {
+    --card-accent: #256F9C;
+    --card-accent-soft: #ECF5FA;
   }
 
-  /* Handwriting accent */
-  .text-hand {
-    font-family: var(--font-hand);
+  .strip-coral {
+    --card-accent: #C84B4B;
+    --card-accent-soft: #FDF0F0;
   }
 
-  .heading-display {
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 5vw, 3.4rem);
-    font-weight: 700;
-    line-height: 1.25;
+  .strip-lavender {
+    --card-accent: #6454A4;
+    --card-accent-soft: #F2EFFB;
+  }
+
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
   }
 }
 
-/* ── Keyframe Animations ─────────────────────────────────────── */
-@keyframes sunBeamPulse {
-  0% { transform: scale(0.95); opacity: 0.35; }
-  50% { transform: scale(1.15); opacity: 0.65; }
-  100% { transform: scale(0.95); opacity: 0.35; }
-}
-
-@keyframes slowSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes reverseSpin {
-  from { transform: rotate(360deg); }
-  to { transform: rotate(0deg); }
-}
-
-@keyframes gentleFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-
-@keyframes cloudDrift {
-  0% { transform: translateX(-120px); }
-  100% { transform: translateX(calc(100vw + 120px)); }
-}
-
-@keyframes petalDrift {
-  0% {
-    transform: translate3d(0, -20px, 0) rotate(0deg) scale(0.8);
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.85;
-  }
-  90% {
-    opacity: 0.85;
-  }
-  100% {
-    transform: translate3d(80px, 105vh, 0) rotate(360deg) scale(1);
-    opacity: 0;
-  }
-}
-
-@keyframes butterflyFlutter {
-  0%, 100% { transform: scaleX(1); }
-  50% { transform: scaleX(0.4); }
-}
-
-@keyframes sparkleTwinkle {
-  0%, 100% { transform: scale(0.3) rotate(0deg); opacity: 0.2; }
-  50% { transform: scale(1.1) rotate(90deg); opacity: 0.9; }
-}
-
-.animate-sun-beam {
-  animation: sunBeamPulse 4s ease-in-out infinite;
-}
-
-.animate-slow-spin {
-  animation: slowSpin 36s linear infinite;
-}
-
-.animate-reverse-spin {
-  animation: reverseSpin 48s linear infinite;
-}
-
-.animate-gentle-float {
-  animation: gentleFloat 3.5s ease-in-out infinite;
-}
-
-.animate-sparkle {
-  animation: sparkleTwinkle 2.5s ease-in-out infinite;
-}
-
-/* Reduced motion preference */
+/* ── Reduced Motion ──────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  ::before,
+  ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

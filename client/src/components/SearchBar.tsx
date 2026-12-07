@@ -1,6 +1,10 @@
 /**
  * 봄날의 햇살 - 검색바 컴포넌트
+ *
+ * - 슬래시(/) 단축키 포커스 지원
+ * - 명확한 클리어 버튼 및 포커스 링
  */
+import { useEffect, useRef } from "react";
 import { Search, X } from "lucide-react";
 
 interface SearchBarProps {
@@ -9,29 +13,68 @@ interface SearchBarProps {
 }
 
 export default function SearchBar({ value, onChange }: SearchBarProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      e.preventDefault();
+      inputRef.current?.focus();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   return (
     <div className="relative" id="search-bar">
-      <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/70 pointer-events-none" />
+      <Search
+        className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+        aria-hidden="true"
+      />
       <input
+        ref={inputRef}
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="도구 이름, 설명 또는 URL 검색..."
-        className="w-full h-11 pl-10 pr-9 rounded-xl border border-border bg-card text-sm
-                   focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500/60
-                   placeholder:text-muted-foreground/60 transition-all duration-200"
+        placeholder="도구 이름, 설명 또는 주소 검색"
+        aria-label="도구 검색"
+        className="w-full h-11 pl-10 pr-11 rounded-xl border border-input bg-card text-[0.9375rem] text-foreground
+                   placeholder:text-muted-foreground/75
+                   focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15
+                   transition-[border-color,box-shadow] duration-150"
         id="search-input"
       />
-      {value && (
+      {value ? (
         <button
+          type="button"
           onClick={() => onChange("")}
-          className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full
-                     bg-muted flex items-center justify-center
-                     text-muted-foreground hover:bg-muted-foreground/20 transition-colors"
+          className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md
+                     bg-secondary hover:bg-muted flex items-center justify-center
+                     text-muted-foreground hover:text-foreground transition-colors duration-150"
           aria-label="검색어 지우기"
         >
-          <X className="w-3 h-3" />
+          <X className="w-3.5 h-3.5" />
         </button>
+      ) : (
+        <kbd
+          className="hidden sm:inline-flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2
+                     min-w-[1.375rem] h-[1.375rem] px-1.5 rounded-md border border-border bg-secondary/80
+                     text-[0.8125rem] font-medium text-muted-foreground pointer-events-none select-none"
+          aria-hidden="true"
+        >
+          /
+        </kbd>
       )}
     </div>
   );

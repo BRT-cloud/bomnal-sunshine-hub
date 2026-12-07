@@ -1,10 +1,12 @@
 /**
  * 봄날의 햇살 - 목차(카테고리) 관리 모달
- * 
+ *
  * - 카테고리 추가, 이름/아이콘/색상 수정, 삭제, 순서 변경 (위/아래 이동)
  * - 기본 5대 목차 복원
+ * - 중첩된 카드 박스 대신 헤어라인 구분 리스트 사용
  */
 import { useState, useEffect, useRef } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   X,
   Plus,
@@ -38,35 +40,35 @@ const COLOR_PRESETS = [
     colorClass: "strip-sunbeam",
     bgClass: "bg-amber-500/10",
     textClass: "text-amber-800",
-    badgeBg: "#D89B39",
+    badgeBg: "#C2811A",
   },
   {
     name: "세이지 그린",
     colorClass: "strip-sage",
     bgClass: "bg-emerald-500/10",
     textClass: "text-emerald-800",
-    badgeBg: "#5F8752",
+    badgeBg: "#2F7D57",
   },
   {
     name: "스카이 블루",
     colorClass: "strip-sky",
     bgClass: "bg-sky-500/10",
     textClass: "text-sky-800",
-    badgeBg: "#4A8FA9",
+    badgeBg: "#256F9C",
   },
   {
-    name: "코랄 핑크",
+    name: "코랄 레드",
     colorClass: "strip-coral",
     bgClass: "bg-rose-500/10",
     textClass: "text-rose-800",
-    badgeBg: "#D96B50",
+    badgeBg: "#C84B4B",
   },
   {
     name: "라벤더 퍼플",
     colorClass: "strip-lavender",
     bgClass: "bg-purple-500/10",
     textClass: "text-purple-800",
-    badgeBg: "#8675B8",
+    badgeBg: "#6454A4",
   },
 ];
 
@@ -74,6 +76,7 @@ export default function CategoryManageModal({
   onClose,
   onUpdated,
 }: CategoryManageModalProps) {
+  const prefersReducedMotion = useReducedMotion();
   const [categories, setCategories] = useState<Category[]>(getAllCategories);
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -204,211 +207,227 @@ export default function CategoryManageModal({
   };
 
   return (
-    <div
+    <motion.div
       ref={overlayRef}
       onClick={(e) => e.target === overlayRef.current && onClose()}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-fadeIn"
+      initial={prefersReducedMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 backdrop-blur-[3px] p-4"
       id="category-manage-modal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="category-modal-title"
     >
-      <div className="w-full max-w-lg bg-card rounded-2xl shadow-2xl p-6 relative border border-border flex flex-col max-h-[90vh] animate-fadeInUp">
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97, y: 6 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+        className="w-full max-w-lg bg-card rounded-2xl shadow-[0_24px_48px_-12px_rgba(15,23,42,0.18)] p-6 relative border border-border flex flex-col max-h-[90vh]"
+      >
         {/* 닫기 버튼 */}
         <button
+          type="button"
           onClick={onClose}
           className="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center
-                     text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                     text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors duration-150"
           aria-label="닫기"
         >
           <X className="w-4 h-4" />
         </button>
 
         {/* 헤더 */}
-        <div className="mb-4 pb-3 border-b border-border/60">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-700 flex items-center justify-center">
-              <FolderTree className="w-4 h-4" />
+        <div className="mb-4 pb-4 border-b border-border/70">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#FEF6E6] text-primary border border-primary/15 flex items-center justify-center shrink-0">
+              <FolderTree className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
               <h3
                 id="category-modal-title"
-                className="text-lg font-bold text-foreground"
-                style={{ fontFamily: "var(--font-display)" }}
+                className="text-[1.125rem] font-semibold tracking-[-0.02em] text-foreground"
               >
-                상단 목차(카테고리) 관리
+                상단 목차 관리
               </h3>
-              <p className="text-xs text-muted-foreground">
-                사이트 상단에 표시되는 탭 이름, 아이콘, 색상과 순서를 조절할 수 있습니다.
+              <p className="text-[0.8125rem] text-muted-foreground mt-0.5">
+                탭 이름, 색상, 설명과 표시 순서를 조절할 수 있습니다.
               </p>
             </div>
           </div>
         </div>
 
         {/* 카테고리 목록 스크롤 영역 */}
-        <div className="flex-1 overflow-y-auto space-y-2.5 pr-1">
-          {categories.map((cat, idx) => {
-            const isEditing = editingId === cat.id;
+        <div className="flex-1 overflow-y-auto pr-0.5 space-y-3">
+          <div className="divide-y divide-border/70 border border-border rounded-xl overflow-hidden bg-background/50">
+            {categories.map((cat, idx) => {
+              const isEditing = editingId === cat.id;
+              const accentColor =
+                COLOR_PRESETS.find((c) => c.colorClass === cat.colorClass)?.badgeBg ||
+                "#C2811A";
 
-            if (isEditing) {
+              if (isEditing) {
+                return (
+                  <div key={cat.id} className="p-4 bg-[#FEF6E6]/45 space-y-3">
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={editIcon}
+                        onChange={(e) => setEditIcon(e.target.value)}
+                        className="w-10 h-10 text-center text-[1.125rem] rounded-xl border border-input bg-card focus:outline-none focus:border-primary"
+                        title="아이콘"
+                        maxLength={4}
+                      />
+                      <input
+                        type="text"
+                        value={editLabel}
+                        onChange={(e) => setEditLabel(e.target.value)}
+                        placeholder="목차 이름"
+                        className="flex-1 h-10 px-3 rounded-xl border border-input bg-card text-[0.9375rem] font-semibold text-foreground focus:outline-none focus:border-primary"
+                      />
+                    </div>
+
+                    <input
+                      type="text"
+                      value={editDesc}
+                      onChange={(e) => setEditDesc(e.target.value)}
+                      placeholder="목차 설명"
+                      className="w-full h-10 px-3 rounded-xl border border-input bg-card text-[0.8125rem] text-foreground focus:outline-none focus:border-primary"
+                    />
+
+                    {/* 색상 선택 */}
+                    <div className="flex items-center gap-2.5 pt-0.5">
+                      <span className="text-[0.8125rem] font-medium text-muted-foreground">
+                        색상:
+                      </span>
+                      <div className="flex gap-2">
+                        {COLOR_PRESETS.map((color, cIdx) => (
+                          <button
+                            key={color.name}
+                            type="button"
+                            onClick={() => setEditColorIdx(cIdx)}
+                            className={`w-5 h-5 rounded-full transition-transform duration-150 ${
+                              editColorIdx === cIdx
+                                ? "scale-125 ring-2 ring-foreground ring-offset-2"
+                                : "opacity-75 hover:opacity-100"
+                            }`}
+                            style={{ backgroundColor: color.badgeBg }}
+                            title={color.name}
+                            aria-label={color.name}
+                          />
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex justify-end gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(null)}
+                        className="h-9 px-3 text-[0.8125rem] font-medium rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors duration-150"
+                      >
+                        취소
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSaveEdit(cat.id)}
+                        className="h-9 px-3.5 text-[0.8125rem] font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-[#94600C] transition-colors duration-150"
+                      >
+                        저장
+                      </button>
+                    </div>
+                  </div>
+                );
+              }
+
               return (
                 <div
                   key={cat.id}
-                  className="p-4 rounded-xl border-2 border-amber-500/70 bg-amber-50/40 space-y-3"
+                  className="flex items-center justify-between px-3.5 py-3 bg-card hover:bg-secondary/45 transition-colors duration-150"
                 >
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      value={editIcon}
-                      onChange={(e) => setEditIcon(e.target.value)}
-                      className="w-10 h-9 text-center text-lg rounded-lg border border-input bg-background"
-                      title="아이콘"
-                      maxLength={4}
-                    />
-                    <input
-                      type="text"
-                      value={editLabel}
-                      onChange={(e) => setEditLabel(e.target.value)}
-                      placeholder="목차 이름"
-                      className="flex-1 h-9 px-3 rounded-lg border border-input bg-background text-sm font-bold"
-                    />
-                  </div>
+                  <div className="flex items-center gap-3 min-w-0">
+                    {/* 순서 이동 버튼 */}
+                    <div className="flex flex-col gap-0.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleMove(idx, "up")}
+                        disabled={idx === 0}
+                        className="p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-25 rounded transition-colors duration-150"
+                        title="위로 이동"
+                        aria-label={`${cat.label} 위로 이동`}
+                      >
+                        <ChevronUp className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleMove(idx, "down")}
+                        disabled={idx === categories.length - 1}
+                        className="p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-25 rounded transition-colors duration-150"
+                        title="아래로 이동"
+                        aria-label={`${cat.label} 아래로 이동`}
+                      >
+                        <ChevronDown className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
 
-                  <input
-                    type="text"
-                    value={editDesc}
-                    onChange={(e) => setEditDesc(e.target.value)}
-                    placeholder="목차 설명"
-                    className="w-full h-8 px-3 rounded-lg border border-input bg-background text-xs text-muted-foreground"
-                  />
+                    <span className="w-9 h-9 rounded-xl bg-secondary border border-border/60 flex items-center justify-center text-[1rem] shrink-0">
+                      {cat.icon}
+                    </span>
 
-                  {/* 색상 선택 */}
-                  <div className="flex items-center gap-2 pt-1">
-                    <span className="text-xs text-muted-foreground">색상:</span>
-                    <div className="flex gap-2">
-                      {COLOR_PRESETS.map((color, cIdx) => (
-                        <button
-                          key={color.name}
-                          type="button"
-                          onClick={() => setEditColorIdx(cIdx)}
-                          className={`w-5 h-5 rounded-full transition-transform ${
-                            editColorIdx === cIdx
-                              ? "scale-125 ring-2 ring-foreground"
-                              : "opacity-70 hover:opacity-100"
-                          }`}
-                          style={{ backgroundColor: color.badgeBg }}
-                          title={color.name}
+                    <div className="min-w-0">
+                      <h4 className="text-[0.9375rem] font-semibold text-foreground flex items-center gap-2">
+                        <span className="truncate">{cat.label}</span>
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0"
+                          style={{ backgroundColor: accentColor }}
+                          aria-hidden="true"
                         />
-                      ))}
+                      </h4>
+                      <p className="text-[0.8125rem] text-muted-foreground truncate">
+                        {cat.description || "설명 없음"}
+                      </p>
                     </div>
                   </div>
 
-                  <div className="flex justify-end gap-2 pt-1">
+                  <div className="flex items-center gap-1 shrink-0 ml-2">
                     <button
                       type="button"
-                      onClick={() => setEditingId(null)}
-                      className="px-3 py-1.5 text-xs rounded-lg border border-border text-muted-foreground hover:bg-muted"
+                      onClick={() => handleStartEdit(cat)}
+                      className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary rounded-lg transition-colors duration-150"
+                      title="수정"
+                      aria-label={`${cat.label} 수정`}
                     >
-                      취소
+                      <Pencil className="w-3.5 h-3.5" />
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleSaveEdit(cat.id)}
-                      className="px-3 py-1.5 text-xs rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700"
+                      onClick={() => handleDeleteCategory(cat)}
+                      className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-rose-50 rounded-lg transition-colors duration-150"
+                      title="삭제"
+                      aria-label={`${cat.label} 삭제`}
                     >
-                      저장
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
               );
-            }
-
-            return (
-              <div
-                key={cat.id}
-                className="flex items-center justify-between p-3 rounded-xl border border-border bg-card hover:bg-amber-50/20 transition-all"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  {/* 순서 이동 버튼 */}
-                  <div className="flex flex-col gap-0.5">
-                    <button
-                      type="button"
-                      onClick={() => handleMove(idx, "up")}
-                      disabled={idx === 0}
-                      className="p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-20 rounded"
-                      title="위로 이동"
-                    >
-                      <ChevronUp className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleMove(idx, "down")}
-                      disabled={idx === categories.length - 1}
-                      className="p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-20 rounded"
-                      title="아래로 이동"
-                    >
-                      <ChevronDown className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  <span className="w-9 h-9 rounded-xl bg-amber-500/10 flex items-center justify-center text-lg flex-shrink-0">
-                    {cat.icon}
-                  </span>
-
-                  <div className="min-w-0">
-                    <h4 className="text-sm font-bold text-foreground flex items-center gap-1.5">
-                      <span>{cat.label}</span>
-                      <span
-                        className="w-2.5 h-2.5 rounded-full inline-block"
-                        style={{
-                          backgroundColor:
-                            COLOR_PRESETS.find((c) => c.colorClass === cat.colorClass)?.badgeBg || "#D89B39",
-                        }}
-                      />
-                    </h4>
-                    <p className="text-xs text-muted-foreground truncate">
-                      {cat.description || "설명 없음"}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1 flex-shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => handleStartEdit(cat)}
-                    className="p-1.5 text-muted-foreground hover:text-amber-800 hover:bg-amber-100/50 rounded-lg transition-colors"
-                    title="수정"
-                  >
-                    <Pencil className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteCategory(cat)}
-                    className="p-1.5 text-muted-foreground hover:text-rose-600 hover:bg-rose-100/50 rounded-lg transition-colors"
-                    title="삭제"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+            })}
+          </div>
 
           {/* 새 목차 추가 폼 */}
           {isAdding ? (
             <form
               onSubmit={handleAddCategory}
-              className="p-4 rounded-xl border-2 border-dashed border-amber-500/80 bg-amber-50/40 space-y-3 mt-3"
+              className="p-4 rounded-xl border border-primary/50 bg-[#FEF6E6]/40 space-y-3"
             >
-              <h5 className="text-xs font-bold text-amber-900 flex items-center gap-1">
-                <Plus className="w-3.5 h-3.5" /> 새 목차 추가
+              <h5 className="text-[0.8125rem] font-semibold text-foreground flex items-center gap-1.5">
+                <Plus className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+                <span>새 목차 추가</span>
               </h5>
               <div className="flex items-center gap-2">
                 <input
                   type="text"
                   value={newIcon}
                   onChange={(e) => setNewIcon(e.target.value)}
-                  className="w-10 h-9 text-center text-lg rounded-lg border border-input bg-background"
+                  className="w-10 h-10 text-center text-[1.125rem] rounded-xl border border-input bg-card focus:outline-none focus:border-primary"
                   title="아이콘"
                   maxLength={4}
                 />
@@ -417,7 +436,7 @@ export default function CategoryManageModal({
                   value={newLabel}
                   onChange={(e) => setNewLabel(e.target.value)}
                   placeholder="예: 프로젝트 학습"
-                  className="flex-1 h-9 px-3 rounded-lg border border-input bg-background text-sm font-bold"
+                  className="flex-1 h-10 px-3 rounded-xl border border-input bg-card text-[0.9375rem] font-semibold text-foreground focus:outline-none focus:border-primary"
                   autoFocus
                 />
               </div>
@@ -427,40 +446,43 @@ export default function CategoryManageModal({
                 value={newDesc}
                 onChange={(e) => setNewDesc(e.target.value)}
                 placeholder="목차에 대한 간단한 설명"
-                className="w-full h-8 px-3 rounded-lg border border-input bg-background text-xs text-muted-foreground"
+                className="w-full h-10 px-3 rounded-xl border border-input bg-card text-[0.8125rem] text-foreground focus:outline-none focus:border-primary"
               />
 
-              <div className="flex items-center gap-2 pt-1">
-                <span className="text-xs text-muted-foreground">색상:</span>
+              <div className="flex items-center gap-2.5 pt-0.5">
+                <span className="text-[0.8125rem] font-medium text-muted-foreground">
+                  색상:
+                </span>
                 <div className="flex gap-2">
                   {COLOR_PRESETS.map((color, idx) => (
                     <button
                       key={color.name}
                       type="button"
                       onClick={() => setNewColorIdx(idx)}
-                      className={`w-5 h-5 rounded-full transition-transform ${
+                      className={`w-5 h-5 rounded-full transition-transform duration-150 ${
                         newColorIdx === idx
-                          ? "scale-125 ring-2 ring-foreground"
-                          : "opacity-70 hover:opacity-100"
+                          ? "scale-125 ring-2 ring-foreground ring-offset-2"
+                          : "opacity-75 hover:opacity-100"
                       }`}
                       style={{ backgroundColor: color.badgeBg }}
                       title={color.name}
+                      aria-label={color.name}
                     />
                   ))}
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setIsAdding(false)}
-                  className="px-3 py-1.5 text-xs rounded-lg border border-border text-muted-foreground hover:bg-muted"
+                  className="h-9 px-3 text-[0.8125rem] font-medium rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors duration-150"
                 >
                   취소
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 text-xs rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700"
+                  className="h-9 px-4 text-[0.8125rem] font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-[#94600C] transition-colors duration-150"
                 >
                   추가하기
                 </button>
@@ -470,33 +492,33 @@ export default function CategoryManageModal({
             <button
               type="button"
               onClick={() => setIsAdding(true)}
-              className="w-full py-2.5 rounded-xl border border-dashed border-border hover:border-amber-500/70 text-xs font-bold text-muted-foreground hover:text-amber-900 flex items-center justify-center gap-1.5 hover:bg-amber-50/50 transition-all mt-2"
+              className="w-full h-10 rounded-xl border border-dashed border-border hover:border-primary/60 text-[0.8125rem] font-semibold text-muted-foreground hover:text-foreground flex items-center justify-center gap-1.5 hover:bg-secondary/50 transition-[color,background-color,border-color] duration-150"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>새 목차(카테고리) 추가하기</span>
+              <span>새 목차 추가하기</span>
             </button>
           )}
         </div>
 
         {/* 모달 푸터 */}
-        <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-xs">
+        <div className="mt-5 pt-4 border-t border-border/70 flex items-center justify-between">
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1 text-muted-foreground/70 hover:text-destructive underline decoration-dotted transition-colors"
+            className="inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-muted-foreground hover:text-destructive transition-colors duration-150"
           >
-            <RotateCcw className="w-3 h-3" />
+            <RotateCcw className="w-3.5 h-3.5" />
             <span>기본 5개 목차로 초기화</span>
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-ink text-cream text-xs font-bold hover:bg-ink-light transition-all"
+            className="h-10 px-5 rounded-xl bg-foreground text-card text-[0.8125rem] font-semibold hover:bg-slate-800 transition-colors duration-150"
           >
             완료
           </button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

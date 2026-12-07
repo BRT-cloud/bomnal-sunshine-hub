@@ -1,12 +1,13 @@
 /**
  * 봄날의 햇살 - 링크 추가 및 수정 모달
- * 
- * - 화면을 떠나지 않는 깔끔한 종이 양식 모달
+ *
+ * - 화면을 떠나지 않는 정갈한 양식 모달
  * - 안전한 URL 자동 보정 (https:// 자동 추가, javascript: 차단)
- * - 접근성: Escape 키 지원, focus trap, aria-modal
+ * - 접근성: Escape 키 지원, aria-modal
  */
 import { useState, useRef, useEffect } from "react";
-import { X, Plus, Pencil, Link as LinkIcon, Sparkles } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { X, Plus, Pencil, Link as LinkIcon } from "lucide-react";
 import { getAllCategories, addLink, updateLink, sanitizeUrl } from "../lib/storage";
 import type { LinkItem, Category } from "../data/links";
 import { toast } from "sonner";
@@ -18,10 +19,19 @@ interface AddLinkModalProps {
 
 const QUICK_ICONS = ["🔗", "📖", "📋", "🎓", "🤝", "🎨", "🎮", "🌟", "📊", "💡", "📝", "✂️"];
 
+const ACCENT_DOT_COLORS: Record<string, string> = {
+  "strip-sunbeam": "#C2811A",
+  "strip-sage": "#2F7D57",
+  "strip-sky": "#256F9C",
+  "strip-coral": "#C84B4B",
+  "strip-lavender": "#6454A4",
+};
+
 export default function AddLinkModal({
   onClose,
   initialData,
 }: AddLinkModalProps) {
+  const prefersReducedMotion = useReducedMotion();
   const [categories, setCategories] = useState<Category[]>(getAllCategories);
   const [title, setTitle] = useState(initialData?.title || "");
   const [url, setUrl] = useState(initialData?.url || "");
@@ -101,48 +111,56 @@ export default function AddLinkModal({
   };
 
   return (
-    <div
+    <motion.div
       ref={overlayRef}
       onClick={handleOverlayClick}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-fadeIn"
+      initial={prefersReducedMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 backdrop-blur-[3px] p-4"
       id="add-link-modal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-modal-title"
     >
-      <div className="w-full max-w-md bg-card rounded-2xl shadow-2xl p-6 relative border border-border max-h-[92vh] overflow-y-auto animate-fadeInUp">
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97, y: 6 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+        className="w-full max-w-md bg-card rounded-2xl shadow-[0_24px_48px_-12px_rgba(15,23,42,0.18)] p-6 relative border border-border max-h-[92vh] overflow-y-auto"
+      >
         {/* 닫기 버튼 */}
         <button
+          type="button"
           onClick={onClose}
           className="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center
-                     text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                     text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors duration-150"
           aria-label="닫기"
         >
           <X className="w-4 h-4" />
         </button>
 
         {/* 헤더 */}
-        <div className="mb-5 pb-2 border-b border-border/60">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-700 flex items-center justify-center">
+        <div className="mb-5 pb-4 border-b border-border/70">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#FEF6E6] text-primary border border-primary/15 flex items-center justify-center shrink-0">
               {initialData ? (
-                <Pencil className="w-4 h-4" />
+                <Pencil className="w-4 h-4" aria-hidden="true" />
               ) : (
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4" aria-hidden="true" />
               )}
             </div>
             <div>
               <h3
                 id="add-modal-title"
-                className="text-lg font-bold text-foreground"
-                style={{ fontFamily: "var(--font-display)" }}
+                className="text-[1.125rem] font-semibold tracking-[-0.02em] text-foreground"
               >
                 {initialData ? "도구 정보 수정" : "새로운 도구 추가"}
               </h3>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-[0.8125rem] text-muted-foreground mt-0.5">
                 {initialData
                   ? "도구의 이름, 링크 주소, 목차를 수정합니다."
-                  : "내가 만든 웹앱이나 자주 쓰는 도구의 링크를 등록하세요."}
+                  : "자주 쓰는 웹앱이나 수업 도구의 링크를 등록하세요."}
               </p>
             </div>
           </div>
@@ -151,16 +169,20 @@ export default function AddLinkModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* 아이콘 + 제목 */}
           <div className="flex gap-3 items-start">
-            <div className="flex-shrink-0">
-              <label className="text-xs font-semibold text-muted-foreground mb-1 block">
+            <div className="shrink-0">
+              <label
+                htmlFor="input-icon"
+                className="text-[0.8125rem] font-medium text-muted-foreground mb-1.5 block"
+              >
                 아이콘
               </label>
               <input
+                id="input-icon"
                 type="text"
                 value={icon}
                 onChange={(e) => setIcon(e.target.value)}
-                className="w-12 h-11 text-center text-xl rounded-xl border border-input bg-background
-                           focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+                className="w-12 h-11 text-center text-[1.125rem] rounded-xl border border-input bg-background
+                           focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15 transition-[border-color,box-shadow] duration-150"
                 maxLength={4}
                 title="이모지 또는 글자"
               />
@@ -168,7 +190,7 @@ export default function AddLinkModal({
             <div className="flex-1">
               <label
                 htmlFor="input-title"
-                className="text-xs font-semibold text-muted-foreground mb-1 block"
+                className="text-[0.8125rem] font-medium text-muted-foreground mb-1.5 block"
               >
                 도구 이름 *
               </label>
@@ -179,29 +201,28 @@ export default function AddLinkModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="예: 우리 반 자리배치기"
-                className="w-full h-11 px-3.5 rounded-xl border border-input bg-background text-sm
-                           focus:outline-none focus:ring-2 focus:ring-amber-500/30
-                           placeholder:text-muted-foreground/50 font-medium"
+                className="w-full h-11 px-3.5 rounded-xl border border-input bg-background text-[0.9375rem] text-foreground
+                           focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15
+                           placeholder:text-muted-foreground/60 font-medium transition-[border-color,box-shadow] duration-150"
               />
             </div>
           </div>
 
           {/* 빠른 아이콘 추천 */}
           <div>
-            <span className="text-[11px] text-muted-foreground block mb-1">
-              추천 아이콘 선택:
+            <span className="text-[0.8125rem] font-medium text-muted-foreground block mb-1.5">
+              추천 아이콘
             </span>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="grid grid-cols-6 gap-1.5">
               {QUICK_ICONS.map((ic) => (
                 <button
                   key={ic}
                   type="button"
                   onClick={() => setIcon(ic)}
-                  className={`w-7 h-7 rounded-lg text-sm flex items-center justify-center transition-all ${
-                    icon === ic
-                      ? "bg-amber-500/20 border border-amber-500/50 scale-110"
-                      : "bg-muted/60 hover:bg-muted"
-                  }`}
+                  className={`h-9 rounded-lg text-[0.9375rem] flex items-center justify-center border transition-[background-color,border-color,transform] duration-150 ${icon === ic
+                      ? "bg-[#FEF6E6] border-primary/60 scale-[1.03]"
+                      : "bg-secondary/60 border-transparent hover:bg-secondary"
+                    }`}
                 >
                   {ic}
                 </button>
@@ -213,9 +234,9 @@ export default function AddLinkModal({
           <div>
             <label
               htmlFor="input-url"
-              className="text-xs font-semibold text-muted-foreground mb-1 block flex items-center gap-1"
+              className="text-[0.8125rem] font-medium text-muted-foreground mb-1.5 flex items-center gap-1.5"
             >
-              <LinkIcon className="w-3.5 h-3.5" />
+              <LinkIcon className="w-3.5 h-3.5" aria-hidden="true" />
               <span>웹 주소 (URL) *</span>
             </label>
             <input
@@ -224,9 +245,9 @@ export default function AddLinkModal({
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="예: https://my-tool.vercel.app"
-              className="w-full h-11 px-3.5 rounded-xl border border-input bg-background text-sm
-                         focus:outline-none focus:ring-2 focus:ring-amber-500/30
-                         placeholder:text-muted-foreground/50"
+              className="w-full h-11 px-3.5 rounded-xl border border-input bg-background text-[0.9375rem] text-foreground
+                         focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15
+                         placeholder:text-muted-foreground/60 transition-[border-color,box-shadow] duration-150"
             />
           </div>
 
@@ -234,7 +255,7 @@ export default function AddLinkModal({
           <div>
             <label
               htmlFor="input-description"
-              className="text-xs font-semibold text-muted-foreground mb-1 block"
+              className="text-[0.8125rem] font-medium text-muted-foreground mb-1.5 block"
             >
               간단한 설명
             </label>
@@ -244,58 +265,63 @@ export default function AddLinkModal({
               onChange={(e) => setDescription(e.target.value)}
               placeholder="어떤 기능을 하는 도구인지 간단히 적어주세요."
               rows={2}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-input bg-background text-sm
-                         focus:outline-none focus:ring-2 focus:ring-amber-500/30 resize-none
-                         placeholder:text-muted-foreground/50"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-input bg-background text-[0.9375rem] text-foreground
+                         focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15 resize-none
+                         placeholder:text-muted-foreground/60 transition-[border-color,box-shadow] duration-150"
             />
           </div>
 
           {/* 목차 (카테고리) 선택 */}
           <div>
-            <label className="text-xs font-semibold text-muted-foreground mb-1.5 block">
+            <span className="text-[0.8125rem] font-medium text-muted-foreground mb-2 block">
               소속 목차 (카테고리)
-            </label>
+            </span>
             <div className="flex flex-wrap gap-2">
-              {categories.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setCategory(cat.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold
-                              transition-all border
-                              ${
-                                category === cat.id
-                                  ? "border-amber-500 bg-amber-500/15 text-amber-900 shadow-xs"
-                                  : "border-border bg-background text-muted-foreground hover:bg-muted"
-                              }`}
-                >
-                  <span>{cat.icon}</span>
-                  <span>{cat.label}</span>
-                </button>
-              ))}
+              {categories.map((cat) => {
+                const selected = category === cat.id;
+                const dotColor = ACCENT_DOT_COLORS[cat.colorClass] ?? "#C2811A";
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setCategory(cat.id)}
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-[0.8125rem] font-medium border transition-[color,background-color,border-color] duration-150 ${selected
+                        ? "border-primary bg-[#FEF6E6] text-foreground font-semibold"
+                        : "border-border bg-background text-muted-foreground hover:text-foreground hover:bg-secondary"
+                      }`}
+                  >
+                    <span
+                      className="w-1.5 h-1.5 rounded-full shrink-0"
+                      style={{ backgroundColor: dotColor }}
+                      aria-hidden="true"
+                    />
+                    <span>{cat.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* 하단 버튼 */}
-          <div className="flex gap-2 pt-3">
+          <div className="flex gap-2.5 pt-3">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 h-11 rounded-xl border border-border text-sm font-semibold
-                         text-muted-foreground hover:bg-muted/60 transition-colors"
+              className="flex-1 h-11 rounded-xl border border-border text-[0.9375rem] font-medium
+                         text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors duration-150"
             >
               취소
             </button>
             <button
               type="submit"
-              className="flex-1 h-11 rounded-xl bg-amber-600 text-white text-sm font-bold
-                         hover:bg-amber-700 active:scale-[0.98] transition-all shadow-sm"
+              className="flex-1 h-11 rounded-xl bg-primary text-primary-foreground text-[0.9375rem] font-semibold
+                         hover:bg-[#94600C] active:scale-[0.98] transition-[background-color,transform] duration-150"
             >
               {initialData ? "수정 완료" : "추가하기"}
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

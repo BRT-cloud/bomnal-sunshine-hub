@@ -1,13 +1,14 @@
 /**
  * 봄날의 햇살 — 메인 홈 페이지
- * 
- * - 사계절 맞춤 배경 모션 그래픽 (AmbientScene: 봄 벚꽃, 여름 나뭇잎/방울, 가을 단풍/은행, 겨울 눈꽃 - 데스크톱 전용)
- * - 사계절 맞춤 햇님 히어로 섹션 (SunCharacter)
- * - 5대 카테고리 탭 + 검색바
- * - 링크 카드 그리드 (순수 관리자 제어)
+ *
+ * - 사계절 맞춤 배경 모션 그래픽 (AmbientScene)
+ * - 사계절 맞춤 에디토리얼 마스트헤드 (HeroSection)
+ * - 세그먼트 카테고리 탭 + 검색바
+ * - 아키텍처럴 링크 카드 그리드
  * - 구글 스프레드시트 실시간 동기화 상태 및 원클릭 전송
  */
 import { useState, useEffect, useCallback, useMemo } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import Header from "../components/Header";
 import HeroSection from "../components/HeroSection";
 import CategoryTabs from "../components/CategoryTabs";
@@ -37,11 +38,22 @@ import {
   RotateCcw,
   Cloud,
   CloudUpload,
+  ShieldCheck,
+  Compass,
 } from "lucide-react";
 import { toast } from "sonner";
 
+const ACCENT_DOT_COLORS: Record<string, string> = {
+  "strip-sunbeam": "#C2811A",
+  "strip-sage": "#2F7D57",
+  "strip-sky": "#256F9C",
+  "strip-coral": "#C84B4B",
+  "strip-lavender": "#6454A4",
+};
+
 export default function Home() {
   const { isAdmin, password } = useAdmin();
+  const prefersReducedMotion = useReducedMotion();
   const [links, setLinks] = useState<LinkItem[]>(getAllLinks);
   const [categories, setCategories] = useState<Category[]>(getAllCategories);
   const [activeCategory, setActiveCategory] = useState<string | "all">("all");
@@ -150,7 +162,7 @@ export default function Home() {
     try {
       const res = await pushLocalToCloud(password);
       if (res.success) {
-        toast.success("현재 브라우저의 도구와 목차가 구글 시트에 안전하게 저장되었습니다! ☁️");
+        toast.success("현재 브라우저의 도구와 목차가 구글 시트에 안전하게 저장되었습니다.");
       } else {
         toast.error(`시트 저장 실패: ${res.error}`);
       }
@@ -178,8 +190,11 @@ export default function Home() {
   }, [activeCategory, categories]);
 
   return (
-    <div className="min-h-screen flex flex-col paper-texture relative selection:bg-amber-200">
-      {/* ── 사계절 데스크톱 배경 모션 그래픽 (구름, 벚꽃/나뭇잎/단풍/눈꽃, 나비/잠자리, 반짝이) ── */}
+    <div
+      id="top"
+      className="min-h-screen flex flex-col bg-background text-foreground relative selection:bg-primary/15"
+    >
+      {/* 사계절 데스크톱 배경 모션 */}
       <AmbientScene season={season} />
 
       {/* 헤더 */}
@@ -192,19 +207,21 @@ export default function Home() {
         onOpenLogin={() => setShowLoginModal(true)}
       />
 
-      {/* 사계절 맞춤 히어로 섹션 */}
+      {/* 에디토리얼 마스트헤드 */}
       <HeroSection season={season} />
 
       {/* 메인 콘텐츠 영역 */}
-      <main className="container flex-1 pb-20 relative z-10" id="main-content">
+      <main className="container flex-1 pt-8 pb-20 relative z-10" id="main-content">
         {/* 관리자 툴바 (관리자 모드 로그인 시 노출) */}
         {isAdmin && (
-          <div className="mb-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-            <div className="flex items-center gap-2 text-xs md:text-sm font-bold text-amber-900">
-              <span className="text-base">👑</span>
-              <span>관리자 모드 활성화 중</span>
-              <span className="text-[11px] font-normal text-muted-foreground hidden lg:inline">
-                (카드의 수정/삭제 버튼을 이용하거나 도구를 추가하세요)
+          <div className="mb-6 px-4 py-3 rounded-2xl bg-card border border-border flex flex-wrap items-center justify-between gap-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div className="flex items-center gap-2.5 text-[0.9375rem] font-semibold text-foreground">
+              <span className="w-7 h-7 rounded-lg bg-[#FEF6E6] text-primary flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-4 h-4" />
+              </span>
+              <span>관리자 모드</span>
+              <span className="text-[0.8125rem] font-normal text-muted-foreground hidden lg:inline">
+                카드를 수정하거나 새 도구를 등록할 수 있습니다
               </span>
             </div>
 
@@ -214,23 +231,23 @@ export default function Home() {
                   type="button"
                   onClick={handlePushToCloud}
                   disabled={isPushingCloud}
-                  className="px-3 py-1.5 rounded-xl bg-card border border-amber-400 text-xs font-bold text-amber-900 hover:bg-amber-100/50 transition-all flex items-center gap-1 shadow-2xs"
+                  className="h-9 px-3 rounded-lg bg-card border border-border text-[0.8125rem] font-medium text-foreground hover:bg-secondary transition-colors duration-150 inline-flex items-center gap-1.5"
                   title="현재 브라우저에 저장된 도구 목록을 구글 시트에 즉시 덮어씁니다"
                 >
-                  <CloudUpload className="w-3.5 h-3.5 text-amber-600" />
+                  <CloudUpload className="w-3.5 h-3.5 text-primary" />
                   <span>{isPushingCloud ? "동기화 중..." : "시트로 내보내기"}</span>
                 </button>
               ) : (
-                <span className="px-2.5 py-1 rounded-lg bg-amber-500/15 text-[11px] font-semibold text-amber-900 flex items-center gap-1">
-                  <Cloud className="w-3 h-3 text-amber-600" />
-                  <span>로컬 캐시 모드</span>
+                <span className="h-9 px-3 rounded-lg bg-secondary text-[0.8125rem] font-medium text-muted-foreground inline-flex items-center gap-1.5">
+                  <Cloud className="w-3.5 h-3.5 text-muted-foreground" />
+                  <span>로컬 저장 모드</span>
                 </span>
               )}
 
               <button
                 type="button"
                 onClick={() => setShowCategoryModal(true)}
-                className="px-3 py-1.5 rounded-xl bg-card border border-border text-xs font-bold text-foreground hover:bg-muted transition-all flex items-center gap-1"
+                className="h-9 px-3 rounded-lg bg-card border border-border text-[0.8125rem] font-medium text-foreground hover:bg-secondary transition-colors duration-150 inline-flex items-center gap-1.5"
               >
                 <FolderTree className="w-3.5 h-3.5 text-muted-foreground" />
                 <span>목차 관리</span>
@@ -242,7 +259,7 @@ export default function Home() {
                   setEditingLink(null);
                   setShowAddModal(true);
                 }}
-                className="px-3.5 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition-all flex items-center gap-1 shadow-xs"
+                className="h-9 px-3.5 rounded-lg bg-primary text-primary-foreground text-[0.8125rem] font-semibold hover:bg-[#94600C] transition-colors duration-150 inline-flex items-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>도구 추가</span>
@@ -251,17 +268,18 @@ export default function Home() {
               <button
                 type="button"
                 onClick={handleResetLinks}
-                className="px-2.5 py-1.5 rounded-xl text-xs text-muted-foreground hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                className="h-9 w-9 rounded-lg text-muted-foreground hover:text-destructive hover:bg-rose-50 transition-colors duration-150 inline-flex items-center justify-center"
                 title="전체 도구 초기화"
+                aria-label="전체 도구 초기화"
               >
-                <RotateCcw className="w-3 h-3" />
+                <RotateCcw className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
         )}
 
-        {/* 탭 + 검색 영역 */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+        {/* 카테고리 탭 + 검색 커맨드 바 */}
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
           <CategoryTabs
             categories={categories}
             activeCategory={activeCategory}
@@ -270,17 +288,27 @@ export default function Home() {
             isAdmin={isAdmin}
             onOpenManageCategories={() => setShowCategoryModal(true)}
           />
-          <div className="w-full md:w-80">
+          <div className="w-full lg:w-80 shrink-0">
             <SearchBar value={search} onChange={setSearch} />
           </div>
         </div>
 
-        {/* 선택된 카테고리 안내 문구 */}
+        {/* 선택된 카테고리 설명 라인 */}
         {currentCategoryInfo && (
-          <div className="mb-6 flex items-center gap-2 text-sm text-ink-light bg-card/60 px-4 py-2.5 rounded-xl border border-border/60">
-            <span className="text-lg">{currentCategoryInfo.icon}</span>
+          <div className="mb-6 flex items-center gap-2.5 text-[0.9375rem] text-muted-foreground">
+            <span
+              className="w-2 h-2 rounded-full shrink-0"
+              style={{
+                backgroundColor:
+                  ACCENT_DOT_COLORS[currentCategoryInfo.colorClass] ?? "#C2811A",
+              }}
+              aria-hidden="true"
+            />
             <span className="font-semibold text-foreground">
-              {currentCategoryInfo.label}:
+              {currentCategoryInfo.label}
+            </span>
+            <span className="text-border" aria-hidden="true">
+              |
             </span>
             <span>{currentCategoryInfo.description}</span>
           </div>
@@ -290,46 +318,54 @@ export default function Home() {
         {filteredLinks.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredLinks.map((link, i) => (
-              <LinkCard
+              <motion.div
                 key={link.id}
-                link={link}
-                colorClass={getColorClass(link.category)}
-                isAdmin={isAdmin}
-                onEdit={(item) => setEditingLink(item)}
-                onDelete={handleDelete}
-                index={i}
-              />
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.24,
+                  delay: Math.min(i * 0.03, 0.24),
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              >
+                <LinkCard
+                  link={link}
+                  colorClass={getColorClass(link.category)}
+                  isAdmin={isAdmin}
+                  onEdit={(item) => setEditingLink(item)}
+                  onDelete={handleDelete}
+                  index={i}
+                />
+              </motion.div>
             ))}
           </div>
         ) : (
-          /* 빈 화면 (일러스트와 다정한 안내) */
-          <div className="text-center py-20 px-4 rounded-3xl bg-card/60 border border-border/80 shadow-xs max-w-xl mx-auto my-8">
-            <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-amber-500/15 flex items-center justify-center text-4xl shadow-inner">
-              ☀️
+          /* 빈 화면 */
+          <div className="text-center py-16 px-6 rounded-2xl bg-card border border-border/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] max-w-lg mx-auto my-8">
+            <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-secondary border border-border/60 flex items-center justify-center text-primary">
+              <Compass className="w-6 h-6" aria-hidden="true" />
             </div>
-            <h3
-              className="text-lg font-bold text-foreground"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+            <h2 className="text-[1.125rem] font-semibold tracking-[-0.02em] text-foreground">
               {search
-                ? `"${search}"에 해당하는 도구를 찾지 못했어요.`
+                ? `"${search}"에 해당하는 도구를 찾지 못했습니다`
                 : activeCategory === "all"
-                  ? "아직 등록된 도구가 없어요."
-                  : `'${currentCategoryInfo?.label || ""}' 목차에 등록된 도구가 없어요.`}
-            </h3>
-            <p className="text-xs md:text-sm text-muted-foreground mt-2 max-w-md mx-auto leading-relaxed">
+                  ? "아직 등록된 도구가 없습니다"
+                  : `'${currentCategoryInfo?.label || ""}' 목차에 등록된 도구가 없습니다`}
+            </h2>
+            <p className="text-[0.9375rem] text-muted-foreground mt-2 max-w-[44ch] mx-auto leading-[1.6]">
               {isAdmin
-                ? "상단의 '+ 도구 추가' 버튼을 눌러 내가 만든 웹앱이나 자주 쓰는 도구의 링크를 등록해보세요!"
-                : "선생님께서 도구를 준비하고 있습니다. 잠시 후 다시 확인해주세요."}
+                ? "상단의 '도구 추가' 버튼을 눌러 자주 쓰는 웹앱이나 수업 도구의 링크를 등록해보세요."
+                : "교사용 도구를 준비하고 있습니다. 잠시 후 다시 확인해주세요."}
             </p>
 
             {isAdmin && (
               <button
+                type="button"
                 onClick={() => {
                   setEditingLink(null);
                   setShowAddModal(true);
                 }}
-                className="mt-6 px-5 py-2.5 rounded-xl bg-amber-600 text-white text-xs md:text-sm font-bold hover:bg-amber-700 transition-all inline-flex items-center gap-1.5 shadow-sm"
+                className="mt-6 h-10 px-5 rounded-xl bg-primary text-primary-foreground text-[0.9375rem] font-semibold hover:bg-[#94600C] active:scale-[0.98] transition-[background-color,transform] duration-150 inline-flex items-center gap-1.5"
               >
                 <Plus className="w-4 h-4" />
                 <span>새 도구 등록하기</span>

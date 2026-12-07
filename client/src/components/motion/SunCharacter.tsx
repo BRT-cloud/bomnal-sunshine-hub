@@ -1,17 +1,13 @@
 /**
- * 봄날의 햇살 - 사계절 맞춤 햇님 캐릭터 (SunCharacter)
- * 
- * - 계절별 코스튬:
- *   - 봄(3~5월): 화사한 벚꽃 머리핀
- *   - 여름(6~8월): 멋쟁이 선글라스
- *   - 가을(9~11월): 아기자기한 붉은 단풍잎
- *   - 겨울(12~2월): 포근한 겨울 털 귀마개
- * - 부드럽게 회전하는 햇살 광선 및 퍼져나가는 햇살 파동
- * - 깜빡이는 눈과 발그레한 볼터치
+ * 봄날의 햇살 - 아키텍처럴 솔라 아스트롤라베 (SunCharacter)
+ *
+ * - 계절별 미니멀 라인아트 심볼 (봄 꽃잎, 여름 프리즘, 가을 단풍 윤곽, 겨울 눈꽃 결정)
+ * - 동심원 궤도 링과 미세한 12방위 태양 광선
+ * - prefers-reduced-motion 존중
  */
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import type { Season } from "../../lib/season";
+import { SEASONS } from "../../lib/season";
 
 interface SunCharacterProps {
   size?: "sm" | "md" | "lg";
@@ -24,237 +20,169 @@ export default function SunCharacter({
   season = "spring",
   className = "",
 }: SunCharacterProps) {
-  const [isBlinking, setIsBlinking] = useState(false);
-
-  useEffect(() => {
-    const blinkInterval = setInterval(() => {
-      setIsBlinking(true);
-      setTimeout(() => setIsBlinking(false), 180);
-    }, 4200);
-
-    return () => clearInterval(blinkInterval);
-  }, []);
+  const prefersReducedMotion = useReducedMotion();
+  const seasonConfig = SEASONS[season];
 
   const sizeStyles = {
-    sm: "w-16 h-16",
-    md: "w-28 h-28",
-    lg: "w-44 h-44 md:w-56 md:h-56",
+    sm: "w-14 h-14",
+    md: "w-24 h-24 lg:w-28 lg:h-28",
+    lg: "w-36 h-36 md:w-44 md:h-44",
   }[size];
 
   return (
     <div
       className={`relative flex items-center justify-center select-none ${sizeStyles} ${className}`}
-      aria-label="사계절 맞춤 봄날의 햇님 캐릭터"
+      aria-hidden="true"
     >
-      {/* 1. 은은하게 사방으로 퍼져나가는 햇살 파동 (Sunbeam Pulse Waves) */}
-      <motion.div
-        className="absolute inset-0 rounded-full pointer-events-none"
+      {/* 은은한 배경 글로우 */}
+      <div
+        className="absolute inset-1 rounded-full pointer-events-none opacity-80"
         style={{
-          background:
-            season === "winter"
-              ? "radial-gradient(circle, rgba(186, 230, 253, 0.45) 0%, rgba(216, 155, 57, 0.1) 60%, transparent 80%)"
-              : season === "summer"
-              ? "radial-gradient(circle, rgba(254, 240, 138, 0.55) 0%, rgba(245, 158, 11, 0.15) 60%, transparent 80%)"
-              : season === "autumn"
-              ? "radial-gradient(circle, rgba(254, 215, 170, 0.5) 0%, rgba(217, 119, 6, 0.15) 60%, transparent 80%)"
-              : "radial-gradient(circle, rgba(254, 215, 102, 0.45) 0%, rgba(216, 155, 57, 0.12) 60%, transparent 80%)",
-        }}
-        animate={{
-          scale: [1, 1.45, 1],
-          opacity: [0.5, 0.85, 0.5],
-        }}
-        transition={{
-          duration: 4,
-          repeat: Infinity,
-          ease: "easeInOut",
+          background: `radial-gradient(circle, ${seasonConfig.ringColor} 0%, transparent 70%)`,
         }}
       />
 
-      <motion.div
-        className="absolute -inset-4 rounded-full pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(255, 236, 168, 0.35) 0%, rgba(245, 195, 68, 0.08) 70%, transparent 85%)",
-        }}
-        animate={{
-          scale: [1.1, 1.6, 1.1],
-          opacity: [0.3, 0.6, 0.3],
-        }}
-        transition={{
-          duration: 5.5,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 1,
-        }}
-      />
-
-      {/* 2. 회전하는 햇살 꽃잎 광선 */}
+      {/* 외곽 회전 궤도 다이얼 */}
       <motion.svg
         viewBox="0 0 200 200"
-        className="absolute inset-0 w-full h-full pointer-events-none"
-        animate={{ rotate: 360 }}
-        transition={{
-          duration: 32,
-          repeat: Infinity,
-          ease: "linear",
-        }}
+        className="w-full h-full"
+        animate={prefersReducedMotion ? undefined : { rotate: 360 }}
+        transition={
+          prefersReducedMotion
+            ? undefined
+            : { duration: 48, repeat: Infinity, ease: "linear" }
+        }
       >
         <defs>
-          <linearGradient id="sunRayGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#FDE047" stopOpacity="0.85" />
-            <stop offset="100%" stopColor="#D89B39" stopOpacity="0.25" />
+          <linearGradient id="atelierSunGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#E6B24C" />
+            <stop offset="100%" stopColor="#B87A14" />
           </linearGradient>
         </defs>
-        {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map(
-          (angle) => (
-            <g key={angle} transform={`rotate(${angle} 100 100)`}>
-              <path
-                d="M 94,18 C 94,8 106,8 106,18 L 104,42 C 104,46 96,46 96,42 Z"
-                fill="url(#sunRayGrad)"
-              />
-              <circle cx="100" cy="8" r="2.5" fill="#F59E0B" opacity="0.75" />
-            </g>
-          ),
-        )}
-      </motion.svg>
 
-      {/* 3. 살짝 다른 속도로 반대 회전하는 보조 광선 */}
-      <motion.svg
-        viewBox="0 0 200 200"
-        className="absolute inset-0 w-full h-full pointer-events-none opacity-60"
-        animate={{ rotate: -360 }}
-        transition={{
-          duration: 44,
-          repeat: Infinity,
-          ease: "linear",
-        }}
-      >
-        {[15, 75, 135, 195, 255, 315].map((angle) => (
+        {/* 동심원 헤어라인 링 */}
+        <circle
+          cx="100"
+          cy="100"
+          r="88"
+          fill="none"
+          stroke={seasonConfig.accentColor}
+          strokeWidth="0.9"
+          strokeDasharray="3 7"
+          opacity="0.35"
+        />
+        <circle
+          cx="100"
+          cy="100"
+          r="66"
+          fill="none"
+          stroke="#B87A14"
+          strokeWidth="1"
+          opacity="0.28"
+        />
+
+        {/* 12방위 테이퍼드 태양 광선 */}
+        {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((angle) => (
           <g key={angle} transform={`rotate(${angle} 100 100)`}>
-            <circle cx="100" cy="22" r="4.5" fill="#FBBF24" opacity="0.6" />
+            <line
+              x1="100"
+              y1="20"
+              x2="100"
+              y2={angle % 60 === 0 ? "35" : "29"}
+              stroke="url(#atelierSunGrad)"
+              strokeWidth={angle % 60 === 0 ? "1.8" : "1.1"}
+              strokeLinecap="round"
+              opacity={angle % 60 === 0 ? "0.75" : "0.45"}
+            />
           </g>
         ))}
       </motion.svg>
 
-      {/* 4. 햇님 얼굴 본체 */}
-      <motion.div
-        className="relative w-[72%] h-[72%] rounded-full cursor-pointer shadow-lg"
-        style={{
-          background: "linear-gradient(145deg, #FFF176 0%, #FBC02D 55%, #F57F17 100%)",
-          boxShadow:
-            "0 8px 24px -2px rgba(216, 155, 57, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.8)",
-        }}
-        whileHover={{
-          scale: 1.08,
-          rotate: [-1, 2, -1],
-          transition: { duration: 0.4 },
-        }}
-        whileTap={{ scale: 0.95 }}
+      {/* 중앙 계절 지오메트릭 엠블럼 (고정) */}
+      <svg
+        viewBox="0 0 100 100"
+        className="absolute inset-0 w-full h-full pointer-events-none"
       >
-        {/* 얼굴 하이라이트 광택 */}
-        <div className="absolute top-2 left-3 w-8 h-4 rounded-full bg-white/40 -rotate-25 blur-[1px]" />
+        <circle
+          cx="50"
+          cy="50"
+          r="24"
+          fill="#FFFFFF"
+          fillOpacity="0.92"
+          stroke="#E4E7EC"
+          strokeWidth="1.2"
+        />
+        <circle
+          cx="50"
+          cy="50"
+          r="19"
+          fill="none"
+          stroke={seasonConfig.accentColor}
+          strokeWidth="1"
+          strokeOpacity="0.32"
+        />
 
-        {/* ── 계절별 머리 장식 코스튬 ────────────────────────────── */}
-        {/* 봄: 벚꽃 핀 */}
+        {/* 봄: 5엽 미니멀 꽃잎 윤곽 */}
         {season === "spring" && (
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            className="absolute -top-1.5 -right-1 text-lg z-20 drop-shadow-xs"
-            title="화사한 봄 벚꽃"
-          >
-            🌸
-          </motion.div>
-        )}
-
-        {/* 가을: 붉은 단풍잎 */}
-        {season === "autumn" && (
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            className="absolute -top-2 -right-1.5 text-xl z-20 drop-shadow-xs rotate-12"
-            title="풍요로운 가을 단풍"
-          >
-            🍁
-          </motion.div>
-        )}
-
-        {/* 겨울: 포근한 하늘빛 털 귀마개 */}
-        {season === "winter" && (
-          <div className="absolute inset-0 pointer-events-none z-20">
-            {/* 귀마개 밴드 */}
-            <svg viewBox="0 0 100 100" className="absolute -top-3 left-0 w-full h-full">
-              <path
-                d="M 12 40 C 12 5, 88 5, 88 40"
-                fill="none"
-                stroke="#38BDF8"
-                strokeWidth="4"
-                strokeLinecap="round"
+          <g stroke="#B87A14" strokeWidth="1.4" fill="#FEF6E6" fillOpacity="0.75">
+            {[0, 72, 144, 216, 288].map((deg) => (
+              <ellipse
+                key={deg}
+                cx="50"
+                cy="40"
+                rx="3.4"
+                ry="6.8"
+                transform={`rotate(${deg} 50 50)`}
               />
-            </svg>
-            {/* 왼쪽 귀 패드 */}
-            <div className="absolute top-[28%] -left-2.5 w-6 h-7 rounded-full bg-sky-300 border-2 border-white shadow-xs" />
-            {/* 오른쪽 귀 패드 */}
-            <div className="absolute top-[28%] -right-2.5 w-6 h-7 rounded-full bg-sky-300 border-2 border-white shadow-xs" />
-          </div>
+            ))}
+            <circle cx="50" cy="50" r="2.8" fill="#B87A14" stroke="none" />
+          </g>
         )}
 
-        {/* ── 눈 (또는 여름 선글라스) ─────────────────────────────── */}
-        {season === "summer" ? (
-          /* 여름: 귀여운 선글라스 착용 */
-          <div className="absolute top-[35%] left-1/2 -translate-x-1/2 z-15 flex items-center justify-center">
-            <svg width="68" height="26" viewBox="0 0 68 26" fill="none">
-              {/* 왼쪽 렌즈 */}
-              <rect x="2" y="2" width="28" height="20" rx="8" fill="#1E293B" stroke="#0F172A" strokeWidth="2" />
-              <path d="M 6 6 L 16 16" stroke="white" strokeWidth="1.5" strokeLinecap="round" opacity="0.6" />
-              {/* 오른쪽 렌즈 */}
-              <rect x="38" y="2" width="28" height="20" rx="8" fill="#1E293B" stroke="#0F172A" strokeWidth="2" />
-              <path d="M 42 6 L 52 16" stroke="white" strokeWidth="1.5" strokeLinecap="round" opacity="0.6" />
-              {/* 안경 다리 연결선 */}
-              <path d="M 30 11 L 38 11" stroke="#0F172A" strokeWidth="3" strokeLinecap="round" />
-            </svg>
-          </div>
-        ) : (
-          /* 봄, 가을, 겨울: 동글동글 눈 (깜빡임 애니메이션) */
-          <div className="absolute top-[38%] left-0 right-0 flex justify-between px-[26%]">
-            <div className="relative">
-              {isBlinking ? (
-                <div className="w-3.5 h-1 bg-[#3A2407] rounded-full mt-1.5" />
-              ) : (
-                <div className="w-3.5 h-4 bg-[#3A2407] rounded-full relative flex items-start justify-end p-0.5">
-                  <div className="w-1.5 h-1.5 bg-white rounded-full" />
-                </div>
-              )}
-            </div>
-
-            <div className="relative">
-              {isBlinking ? (
-                <div className="w-3.5 h-1 bg-[#3A2407] rounded-full mt-1.5" />
-              ) : (
-                <div className="w-3.5 h-4 bg-[#3A2407] rounded-full relative flex items-start justify-end p-0.5">
-                  <div className="w-1.5 h-1.5 bg-white rounded-full" />
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* 볼터치 */}
-        <div className="absolute top-[50%] left-[16%] w-4 h-2.5 rounded-full bg-[#FF6B6B] opacity-45 blur-[0.5px]" />
-        <div className="absolute top-[50%] right-[16%] w-4 h-2.5 rounded-full bg-[#FF6B6B] opacity-45 blur-[0.5px]" />
-
-        {/* 웃는 입 */}
-        <div className="absolute top-[56%] left-1/2 -translate-x-1/2">
-          <svg width="22" height="12" viewBox="0 0 22 12" fill="none">
-            <path
-              d="M2 2 C7 11, 15 11, 20 2"
-              stroke="#4E2C00"
-              strokeWidth="2.5"
-              strokeLinecap="round"
+        {/* 여름: 선명한 8각 태양 프리즘 */}
+        {season === "summer" && (
+          <g stroke="#2F7D57" strokeWidth="1.4" fill="none">
+            <rect
+              x="41"
+              y="41"
+              width="18"
+              height="18"
+              rx="2"
+              fill="#ECF7F1"
+              fillOpacity="0.7"
             />
-          </svg>
-        </div>
-      </motion.div>
+            <rect
+              x="41"
+              y="41"
+              width="18"
+              height="18"
+              rx="2"
+              transform="rotate(45 50 50)"
+            />
+            <circle cx="50" cy="50" r="3" fill="#B87A14" stroke="none" />
+          </g>
+        )}
+
+        {/* 가을: 절제된 단풍잎 윤곽 */}
+        {season === "autumn" && (
+          <g stroke="#B45309" strokeWidth="1.35" strokeLinejoin="round" fill="#FEF6E6" fillOpacity="0.7">
+            <path d="M50 37 L52.5 44 L59 42.5 L55.5 48.5 L61 52 L54 53.5 L53.5 58 L50 55.5 L46.5 58 L46 53.5 L39 52 L44.5 48.5 L41 42.5 L47.5 44 Z" />
+            <line x1="50" y1="55" x2="50" y2="62" strokeLinecap="round" />
+          </g>
+        )}
+
+        {/* 겨울: 6방위 크리스털 라인아트 */}
+        {season === "winter" && (
+          <g stroke="#256F9C" strokeWidth="1.35" strokeLinecap="round" fill="none">
+            <line x1="50" y1="37" x2="50" y2="63" />
+            <line x1="38.7" y1="43.5" x2="61.3" y2="56.5" />
+            <line x1="38.7" y1="56.5" x2="61.3" y2="43.5" />
+            <path d="M47 40 L50 43 L53 40" />
+            <path d="M47 60 L50 57 L53 60" />
+            <circle cx="50" cy="50" r="2.5" fill="#256F9C" stroke="none" />
+          </g>
+        )}
+      </svg>
     </div>
   );
 }
