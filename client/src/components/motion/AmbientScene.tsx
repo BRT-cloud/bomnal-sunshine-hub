@@ -1,14 +1,14 @@
 /**
- * 봄날의 햇살 - 절제된 사계절 배경 모션 (AmbientScene)
+ * 봄날의 햇살 - 아카이벌 인쇄 스튜디오 배경 모션 (AmbientScene)
  *
- * - 데스크톱(>=768px) 및 reduced-motion 미설정 시에만 활성화
- * - 낮은 투명도의 미니멀 벡터 실루엣만 뷰포트 외곽으로 부드럽게 부유
+ * - 데스크톱(>=768px), OS reduced-motion 미설정 및 motionEnabled 시에만 활성화
+ * - 좌/우 여백 가장자리로 아주 옅게 흐르는 잉크 획과 주홍빛 실 조각
  */
 import { useEffect, useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import type { Season } from "../../lib/season";
 
-interface FloatingMotif {
+interface InkFragment {
   id: number;
   startX: number;
   delay: number;
@@ -16,20 +16,24 @@ interface FloatingMotif {
   size: number;
   swayDistance: number;
   rotation: number;
-  variant: number;
+  isThread: boolean;
 }
 
 interface AmbientSceneProps {
   season?: Season;
+  motionEnabled?: boolean;
 }
 
-export default function AmbientScene({ season = "spring" }: AmbientSceneProps) {
-  const [enabled, setEnabled] = useState(false);
+export default function AmbientScene({
+  season = "spring",
+  motionEnabled = true,
+}: AmbientSceneProps) {
+  const [desktopAllowed, setDesktopAllowed] = useState(false);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => {
-      setEnabled(window.innerWidth >= 768 && !mediaQuery.matches);
+      setDesktopAllowed(window.innerWidth >= 768 && !mediaQuery.matches);
     };
 
     update();
@@ -41,25 +45,24 @@ export default function AmbientScene({ season = "spring" }: AmbientSceneProps) {
     };
   }, []);
 
-  const motifs: FloatingMotif[] = useMemo(() => {
-    const count = 9;
+  const fragments: InkFragment[] = useMemo(() => {
+    const count = 8;
     return Array.from({ length: count }, (_, i) => {
-      // 좌/우 외곽 가장자리에 우선 배치해 중앙 콘텐츠 가독성 유지
-      const sideX = i % 2 === 0 ? 4 + (i * 3) % 18 : 78 + (i * 4) % 18;
+      const sideX = i % 2 === 0 ? 2.5 + (i * 2.5) % 9 : 88 + (i * 2.5) % 9;
       return {
         id: i,
         startX: sideX,
-        delay: i * 1.9,
-        duration: 16 + (i % 4) * 3,
-        size: 14 + (i % 3) * 4,
-        swayDistance: 18 + (i % 3) * 12,
-        rotation: (i * 41) % 360,
-        variant: i % 2,
+        delay: i * 2.2,
+        duration: 18 + (i % 4) * 3.5,
+        size: 16 + (i % 3) * 4,
+        swayDistance: 12 + (i % 3) * 8,
+        rotation: (i * 43) % 360,
+        isThread: i % 3 === 0,
       };
     });
   }, []);
 
-  if (!enabled) {
+  if (!desktopAllowed || !motionEnabled) {
     return null;
   }
 
@@ -68,93 +71,55 @@ export default function AmbientScene({ season = "spring" }: AmbientSceneProps) {
       className="fixed inset-0 pointer-events-none overflow-hidden z-0 hidden md:block select-none"
       aria-hidden="true"
     >
-      {motifs.map((m) => (
+      {fragments.map((f) => (
         <motion.div
-          key={m.id}
+          key={f.id}
           className="absolute"
           style={{
-            left: `${m.startX}vw`,
-            top: "-36px",
-            width: m.size,
-            height: m.size,
+            left: `${f.startX}vw`,
+            top: "-32px",
+            width: f.size,
+            height: f.size,
           }}
-          initial={{ y: -36, opacity: 0, rotate: m.rotation }}
+          initial={{ y: -32, opacity: 0, rotate: f.rotation }}
           animate={{
-            y: "106vh",
-            x: [0, m.swayDistance, -m.swayDistance * 0.6, m.swayDistance * 0.5, 0],
-            rotate: [m.rotation, m.rotation + 140, m.rotation + 260],
-            opacity: [0, 0.24, 0.26, 0.18, 0],
+            y: "105vh",
+            x: [0, f.swayDistance, -f.swayDistance * 0.6, f.swayDistance * 0.4, 0],
+            rotate: [f.rotation, f.rotation + 110, f.rotation + 210],
+            opacity: [0, 0.18, 0.2, 0.14, 0],
           }}
           transition={{
-            duration: m.duration,
+            duration: f.duration,
             repeat: Infinity,
-            delay: m.delay,
+            delay: f.delay,
             ease: "easeInOut",
           }}
         >
-          {season === "spring" && (
-            <svg viewBox="0 0 24 28" fill="none" className="w-full h-full">
+          {f.isThread ? (
+            <svg viewBox="0 0 24 24" fill="none" className="w-full h-full">
               <path
-                d="M12 2 C17 6, 20 14, 15.5 22 C13 26, 11 26, 8.5 22 C4 14, 7 6, 12 2 Z"
-                fill="#F3C5C5"
-                stroke="#D98A8A"
-                strokeWidth="0.9"
+                d="M3 16 C8 15, 11 7, 16 8 C20 9, 19 16, 22 14"
+                stroke="#D93829"
+                strokeWidth="1.2"
+                strokeLinecap="round"
               />
             </svg>
-          )}
-
-          {season === "summer" &&
-            (m.variant === 0 ? (
-              <svg viewBox="0 0 24 28" fill="none" className="w-full h-full">
-                <path
-                  d="M12 2 C18 8, 19 20, 12 26 C5 20, 6 8, 12 2 Z"
-                  fill="#BBDFCB"
-                  stroke="#5E9C7B"
-                  strokeWidth="0.9"
-                />
-                <line x1="12" y1="6" x2="12" y2="24" stroke="#5E9C7B" strokeWidth="0.8" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 24 24" fill="none" className="w-full h-full">
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="8"
-                  fill="#FEF3C7"
-                  stroke="#D89B39"
-                  strokeWidth="0.9"
-                />
-              </svg>
-            ))}
-
-          {season === "autumn" && (
-            <svg viewBox="0 0 28 28" fill="none" className="w-full h-full">
-              {m.variant === 0 ? (
-                <path
-                  d="M14 2 L16 8 L22 6.5 L19.5 12 L25 14 L20.5 17.5 L22 22 L15.5 21 L14 26 L12.5 21 L6 22 L7.5 17.5 L3 14 L8.5 12 L6 6.5 L12 8 Z"
-                  fill="#F4C7A1"
-                  stroke="#C26D3A"
-                  strokeWidth="0.9"
-                />
-              ) : (
-                <path
-                  d="M14 25 C14 19, 8 15, 5 9 C9 4, 19 4, 23 9 C20 15, 14 19, 14 25 Z"
-                  fill="#F7E29C"
-                  stroke="#C2811A"
-                  strokeWidth="0.9"
-                />
-              )}
-            </svg>
-          )}
-
-          {season === "winter" && (
+          ) : season === "winter" ? (
             <svg viewBox="0 0 24 24" fill="none" className="w-full h-full">
-              <g stroke="#7AB3D4" strokeWidth="1.2" strokeLinecap="round">
-                <line x1="12" y1="3" x2="12" y2="21" />
-                <line x1="4.2" y1="7.5" x2="19.8" y2="16.5" />
-                <line x1="4.2" y1="16.5" x2="19.8" y2="7.5" />
+              <g stroke="#111113" strokeWidth="1" strokeLinecap="round">
+                <line x1="12" y1="4" x2="12" y2="20" />
+                <line x1="5" y1="8" x2="19" y2="16" />
+                <line x1="5" y1="16" x2="19" y2="8" />
               </g>
-              <circle cx="12" cy="12" r="1.8" fill="#BAE6FD" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" fill="none" className="w-full h-full">
+              <path
+                d="M12 3 C16 7, 17 15, 12 21 C7 15, 8 7, 12 3 Z"
+                stroke="#111113"
+                strokeWidth="1"
+                fill="none"
+              />
             </svg>
           )}
         </motion.div>

@@ -1,7 +1,7 @@
 /**
  * 봄날의 햇살 - 링크 추가 및 수정 모달
  *
- * - 화면을 떠나지 않는 정갈한 양식 모달
+ * - 아카이벌 종이와 잉크 양식 모달
  * - 안전한 URL 자동 보정 (https:// 자동 추가, javascript: 차단)
  * - 접근성: Escape 키 지원, aria-modal
  */
@@ -20,11 +20,11 @@ interface AddLinkModalProps {
 const QUICK_ICONS = ["🔗", "📖", "📋", "🎓", "🤝", "🎨", "🎮", "🌟", "📊", "💡", "📝", "✂️"];
 
 const ACCENT_DOT_COLORS: Record<string, string> = {
-  "strip-sunbeam": "#C2811A",
-  "strip-sage": "#2F7D57",
-  "strip-sky": "#256F9C",
-  "strip-coral": "#C84B4B",
-  "strip-lavender": "#6454A4",
+  "strip-sunbeam": "#D93829",
+  "strip-sage": "#2D6A4F",
+  "strip-sky": "#1E5F8A",
+  "strip-coral": "#C84630",
+  "strip-lavender": "#5C4B99",
 };
 
 export default function AddLinkModal({
@@ -117,23 +117,23 @@ export default function AddLinkModal({
       initial={prefersReducedMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 backdrop-blur-[3px] p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111113]/45 backdrop-blur-[2px] p-4"
       id="add-link-modal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-modal-title"
     >
       <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97, y: 6 }}
+        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.98, y: 6 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-md bg-card rounded-2xl shadow-[0_24px_48px_-12px_rgba(15,23,42,0.18)] p-6 relative border border-border max-h-[92vh] overflow-y-auto"
+        className="w-full max-w-md bg-card rounded-[2px] p-6 relative border border-ink max-h-[92vh] overflow-y-auto"
       >
         {/* 닫기 버튼 */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center
+          className="absolute top-4 right-4 w-8 h-8 rounded-[2px] flex items-center justify-center
                      text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors duration-150"
           aria-label="닫기"
         >
@@ -141,9 +141,9 @@ export default function AddLinkModal({
         </button>
 
         {/* 헤더 */}
-        <div className="mb-5 pb-4 border-b border-border/70">
+        <div className="mb-5 pb-4 border-b border-ink/15">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#FEF6E6] text-primary border border-primary/15 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-[2px] border border-ink/20 bg-background text-[#D93829] flex items-center justify-center shrink-0">
               {initialData ? (
                 <Pencil className="w-4 h-4" aria-hidden="true" />
               ) : (
@@ -153,7 +153,7 @@ export default function AddLinkModal({
             <div>
               <h3
                 id="add-modal-title"
-                className="text-[1.125rem] font-semibold tracking-[-0.02em] text-foreground"
+                className="text-[1.125rem] font-semibold tracking-[-0.03em] text-foreground"
               >
                 {initialData ? "도구 정보 수정" : "새로운 도구 추가"}
               </h3>
@@ -181,8 +181,8 @@ export default function AddLinkModal({
                 type="text"
                 value={icon}
                 onChange={(e) => setIcon(e.target.value)}
-                className="w-12 h-11 text-center text-[1.125rem] rounded-xl border border-input bg-background
-                           focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15 transition-[border-color,box-shadow] duration-150"
+                className="w-12 h-11 text-center text-[1.125rem] rounded-[2px] border border-ink/25 bg-background
+                           focus:outline-none focus:border-ink transition-[border-color] duration-150"
                 maxLength={4}
                 title="이모지 또는 글자"
               />
@@ -201,9 +201,9 @@ export default function AddLinkModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="예: 우리 반 자리배치기"
-                className="w-full h-11 px-3.5 rounded-xl border border-input bg-background text-[0.9375rem] text-foreground
-                           focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15
-                           placeholder:text-muted-foreground/60 font-medium transition-[border-color,box-shadow] duration-150"
+                className="w-full h-11 px-3.5 rounded-[2px] border border-ink/25 bg-background text-[0.9375rem] text-foreground
+                           focus:outline-none focus:border-ink
+                           placeholder:text-muted-foreground/60 font-medium transition-[border-color] duration-150"
               />
             </div>
           </div>
@@ -219,10 +219,11 @@ export default function AddLinkModal({
                   key={ic}
                   type="button"
                   onClick={() => setIcon(ic)}
-                  className={`h-9 rounded-lg text-[0.9375rem] flex items-center justify-center border transition-[background-color,border-color,transform] duration-150 ${icon === ic
-                      ? "bg-[#FEF6E6] border-primary/60 scale-[1.03]"
-                      : "bg-secondary/60 border-transparent hover:bg-secondary"
-                    }`}
+                  className={`h-9 rounded-[2px] text-[0.9375rem] flex items-center justify-center border transition-[background-color,border-color] duration-150 ${
+                    icon === ic
+                      ? "bg-background border-ink"
+                      : "bg-secondary/50 border-transparent hover:bg-secondary"
+                  }`}
                 >
                   {ic}
                 </button>
@@ -245,9 +246,9 @@ export default function AddLinkModal({
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="예: https://my-tool.vercel.app"
-              className="w-full h-11 px-3.5 rounded-xl border border-input bg-background text-[0.9375rem] text-foreground
-                         focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15
-                         placeholder:text-muted-foreground/60 transition-[border-color,box-shadow] duration-150"
+              className="w-full h-11 px-3.5 rounded-[2px] border border-ink/25 bg-background text-[0.9375rem] text-foreground
+                         focus:outline-none focus:border-ink
+                         placeholder:text-muted-foreground/60 transition-[border-color] duration-150"
             />
           </div>
 
@@ -265,9 +266,9 @@ export default function AddLinkModal({
               onChange={(e) => setDescription(e.target.value)}
               placeholder="어떤 기능을 하는 도구인지 간단히 적어주세요."
               rows={2}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-input bg-background text-[0.9375rem] text-foreground
-                         focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15 resize-none
-                         placeholder:text-muted-foreground/60 transition-[border-color,box-shadow] duration-150"
+              className="w-full px-3.5 py-2.5 rounded-[2px] border border-ink/25 bg-background text-[0.9375rem] text-foreground
+                         focus:outline-none focus:border-ink resize-none
+                         placeholder:text-muted-foreground/60 transition-[border-color] duration-150"
             />
           </div>
 
@@ -279,16 +280,17 @@ export default function AddLinkModal({
             <div className="flex flex-wrap gap-2">
               {categories.map((cat) => {
                 const selected = category === cat.id;
-                const dotColor = ACCENT_DOT_COLORS[cat.colorClass] ?? "#C2811A";
+                const dotColor = ACCENT_DOT_COLORS[cat.colorClass] ?? "#D93829";
                 return (
                   <button
                     key={cat.id}
                     type="button"
                     onClick={() => setCategory(cat.id)}
-                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-[0.8125rem] font-medium border transition-[color,background-color,border-color] duration-150 ${selected
-                        ? "border-primary bg-[#FEF6E6] text-foreground font-semibold"
-                        : "border-border bg-background text-muted-foreground hover:text-foreground hover:bg-secondary"
-                      }`}
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] text-[0.8125rem] font-medium border transition-[color,background-color,border-color] duration-150 ${
+                      selected
+                        ? "border-ink bg-ink text-background font-semibold"
+                        : "border-ink/20 bg-background text-muted-foreground hover:text-foreground hover:border-ink/40"
+                    }`}
                   >
                     <span
                       className="w-1.5 h-1.5 rounded-full shrink-0"
@@ -307,15 +309,15 @@ export default function AddLinkModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 h-11 rounded-xl border border-border text-[0.9375rem] font-medium
-                         text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors duration-150"
+              className="flex-1 h-11 rounded-[2px] border border-ink/25 text-[0.9375rem] font-medium
+                         text-foreground hover:bg-secondary transition-colors duration-150"
             >
               취소
             </button>
             <button
               type="submit"
-              className="flex-1 h-11 rounded-xl bg-primary text-primary-foreground text-[0.9375rem] font-semibold
-                         hover:bg-[#94600C] active:scale-[0.98] transition-[background-color,transform] duration-150"
+              className="flex-1 h-11 rounded-[2px] bg-[#C93022] text-white text-[0.9375rem] font-semibold
+                         hover:bg-[#A82519] active:scale-[0.98] transition-[background-color,transform] duration-150"
             >
               {initialData ? "수정 완료" : "추가하기"}
             </button>

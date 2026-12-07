@@ -1,9 +1,9 @@
 /**
- * 봄날의 햇살 - 에디토리얼 마스트헤드 섹션
+ * 봄날의 햇살 - 에디토리얼 포스터 마스트헤드 섹션
  *
- * - 상단 투명 헤더 뒤(y=0)까지 자연스럽게 이어지는 계절별 일광 워시
- * - 불필요한 아이브로우 뱃지나 말풍선 없이 헤드라인으로 즉시 진입
- * - 우측 아키텍처럴 솔라 아스트롤라베 심볼 (데스크톱)
+ * - 상단 투명 헤더 뒤(y=0)까지 자연스럽게 이어지는 종이 일광 워시
+ * - 여백과 타이포그래피만으로 시선을 잡는 대형 H1 헤드라인
+ * - 연속된 주홍빛 햇살 실(Sunbeam Thread)과 핸드 잉크드 햇살 인장
  */
 import { motion, useReducedMotion } from "framer-motion";
 import type { Season } from "../lib/season";
@@ -12,19 +12,26 @@ import SunCharacter from "./motion/SunCharacter";
 
 interface HeroSectionProps {
   season: Season;
+  motionEnabled?: boolean;
 }
 
-export default function HeroSection({ season }: HeroSectionProps) {
+export default function HeroSection({
+  season,
+  motionEnabled = true,
+}: HeroSectionProps) {
   const currentSeason = SEASONS[season];
   const dateInfo = getCurrentDateInfo();
   const prefersReducedMotion = useReducedMotion();
+  const animateMotion = motionEnabled && !prefersReducedMotion;
+
+  const formattedDate = `${dateInfo.year}. ${String(dateInfo.month).padStart(2, "0")}. ${String(dateInfo.date).padStart(2, "0")}`;
 
   return (
     <section
-      className="relative -mt-16 pt-24 pb-8 md:pt-28 md:pb-10 overflow-hidden border-b border-border/70"
+      className="relative -mt-16 pt-24 pb-10 md:pt-32 md:pb-12 overflow-hidden border-b border-ink/15"
       id="hero"
     >
-      {/* y=0부터 자연스럽게 번지는 계절별 일광 그라데이션 */}
+      {/* y=0부터 자연스럽게 스며드는 계절별 종이 워시 */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{ background: currentSeason.ambientGradient }}
@@ -32,33 +39,58 @@ export default function HeroSection({ season }: HeroSectionProps) {
       />
 
       <div className="container relative z-10">
-        <div className="flex items-center justify-between gap-8">
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-2xl space-y-3"
-          >
-            <h1
-              className="text-[clamp(1.875rem,3.8vw,3rem)] leading-[1.18] tracking-[-0.03em] font-bold text-foreground"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              오늘 필요한 도구를, 햇살처럼 가까이.
-            </h1>
+        {/* 풀-와이드 타이포그래피 헤드라인 */}
+        <motion.h1
+          initial={animateMotion ? { opacity: 0, y: 10 } : false}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+          className="text-[clamp(2.25rem,5.4vw,4.5rem)] leading-[1.08] tracking-[-0.045em] font-semibold text-foreground max-w-5xl"
+        >
+          오늘 필요한 도구를,
+          <br className="hidden sm:inline" /> 햇살처럼 가까이.
+        </motion.h1>
 
-            <p className="text-[0.9375rem] leading-[1.6] text-muted-foreground max-w-[56ch]">
+        {/* 비대칭 에디토리얼 하단 12컬럼 행 */}
+        <div className="mt-7 md:mt-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-end">
+          <div className="md:col-span-7 space-y-4">
+            {/* 주홍빛 햇살 실 SVG 헤어라인 */}
+            <svg
+              viewBox="0 0 360 18"
+              className="w-60 sm:w-72 h-4 overflow-visible"
+              aria-hidden="true"
+            >
+              <motion.path
+                d="M2 12 C48 12, 68 3, 118 5 C166 7, 186 15, 238 11 C282 7, 314 13, 358 9"
+                fill="none"
+                stroke="#D93829"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                initial={animateMotion ? { pathLength: 0, opacity: 0.4 } : false}
+                animate={{ pathLength: 1, opacity: 1 }}
+                transition={
+                  animateMotion
+                    ? { duration: 0.95, delay: 0.1, ease: [0.22, 1, 0.36, 1] }
+                    : { duration: 0 }
+                }
+              />
+            </svg>
+
+            <p className="text-[0.9375rem] leading-[1.6] text-muted-foreground max-w-[50ch]">
               {dateInfo.month}월의 {currentSeason.name}, {currentSeason.subtitle}
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="hidden md:flex shrink-0 items-center justify-center"
-          >
-            <SunCharacter size="md" season={season} />
-          </motion.div>
+          <div className="md:col-span-5 flex items-end justify-between md:justify-end gap-5">
+            <span className="text-[0.8125rem] tabular-nums text-muted-foreground pb-1">
+              {formattedDate}
+            </span>
+            <SunCharacter
+              size="md"
+              season={season}
+              motionEnabled={motionEnabled}
+              className="shrink-0"
+            />
+          </div>
         </div>
       </div>
     </section>

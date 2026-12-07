@@ -1,7 +1,7 @@
 /*
- * 봄날의 햇살 — Atelier Sunlight (모던 에디토리얼 햇살 아틀리에)
- * Brand Color: Burnished Solar Ochre #B87A14
- * Typography: Gowun Batang (masthead & wordmark only), Pretendard Variable (UI & body)
+ * 봄날의 햇살 — Archival Paper, Ink & Sunbeam Thread
+ * Palette: Paper #ECEBE5, Elevated Paper #F5F4EE, Ink #111113, Sunlit Vermilion #D93829 / #C93022
+ * Typography: Geist + Pretendard Variable (Strictly 2 font families)
  */
 
 @import "tailwindcss";
@@ -11,10 +11,10 @@
 
 /* ── Design Tokens ───────────────────────────────────────────── */
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 4px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -35,20 +35,21 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Brand & Architectural Stone Colors */
-  --color-sunbeam: #B87A14;
-  --color-sunbeam-hover: #94600C;
-  --color-sunbeam-soft: #FEF6E6;
-  --color-ink: #111827;
-  --color-ink-light: #525B6B;
-  --color-sage: #2F7D57;
-  --color-coral: #C84B4B;
-  --color-sky: #256F9C;
-  --color-lavender: #6454A4;
+  /* Editorial Paper & Ink Palette */
+  --color-paper: #ECEBE5;
+  --color-paper-elevated: #F5F4EE;
+  --color-ink: #111113;
+  --color-ink-light: #55544E;
+  --color-vermilion: #D93829;
+  --color-vermilion-solid: #C93022;
+  --color-sage: #2D6A4F;
+  --color-sky: #1E5F8A;
+  --color-coral: #C84630;
+  --color-lavender: #5C4B99;
 
   /* Font Families (Strictly 2 families) */
-  --font-display: "Gowun Batang", Georgia, serif;
-  --font-body: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Geist", "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Geist", "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Strict 3-size Body Scale */
   --text-heading: 1.125rem;
@@ -57,26 +58,26 @@
 }
 
 :root {
-  --radius: 1rem;
-  --primary: #B87A14;
+  --radius: 2px;
+  --primary: #C93022;
   --primary-foreground: #FFFFFF;
-  --background: #F8F9FA;
-  --foreground: #111827;
-  --card: #FFFFFF;
-  --card-foreground: #111827;
-  --popover: #FFFFFF;
-  --popover-foreground: #111827;
-  --secondary: #F1F3F5;
-  --secondary-foreground: #334155;
-  --muted: #EEF0F3;
-  --muted-foreground: #525B6B;
-  --accent: #F1F3F5;
-  --accent-foreground: #111827;
-  --destructive: #C84B4B;
+  --background: #ECEBE5;
+  --foreground: #111113;
+  --card: #F5F4EE;
+  --card-foreground: #111113;
+  --popover: #F5F4EE;
+  --popover-foreground: #111113;
+  --secondary: #E3E1D9;
+  --secondary-foreground: #111113;
+  --muted: #E3E1D9;
+  --muted-foreground: #55544E;
+  --accent: #E3E1D9;
+  --accent-foreground: #111113;
+  --destructive: #B91C1C;
   --destructive-foreground: #FFFFFF;
-  --border: #E4E7EC;
-  --input: #DDE1E7;
-  --ring: #B87A14;
+  --border: rgba(17, 17, 19, 0.14);
+  --input: rgba(17, 17, 19, 0.24);
+  --ring: #111113;
 }
 
 /* ── Base Layer ──────────────────────────────────────────────── */
@@ -94,19 +95,16 @@
     font-family: var(--font-body);
     font-size: var(--text-body);
     line-height: 1.6;
+    letter-spacing: -0.015em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
     font-weight: 600;
-    line-height: 1.35;
+    line-height: 1.25;
   }
 
   button:not(:disabled),
@@ -122,8 +120,8 @@
   }
 
   ::selection {
-    background-color: #FEF6E6;
-    color: #111827;
+    background-color: #111113;
+    color: #ECEBE5;
   }
 }
 
@@ -146,66 +144,43 @@
 
   @media (min-width: 1024px) {
     .container {
-      padding-left: 2rem;
-      padding-right: 2rem;
-      max-width: 1200px;
+      padding-left: 2.5rem;
+      padding-right: 2.5rem;
+      max-width: 1240px;
     }
   }
 
-  /* Modern Architectural Gallery Card */
-  .tool-card {
-    background-color: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 1rem;
+  /* Flush 1px Hairline Editorial Archive Cell */
+  .archive-cell {
+    background-color: var(--background);
     position: relative;
-    overflow: hidden;
-    --card-accent: #C2811A;
-    --card-accent-soft: #FEF6E6;
-    box-shadow:
-      0 1px 2px rgba(15, 23, 42, 0.04),
-      0 4px 12px -2px rgba(15, 23, 42, 0.03);
-    transition:
-      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    --card-accent: #D93829;
+    transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .tool-card:hover {
-    transform: translateY(-2px);
-    border-color: #CBD2DC;
-    box-shadow:
-      0 2px 4px rgba(15, 23, 42, 0.04),
-      0 12px 24px -6px rgba(15, 23, 42, 0.08);
-  }
-
-  .tool-card:active {
-    transform: translateY(0);
+  .archive-cell:hover {
+    background-color: var(--card);
   }
 
   /* Persisted Category Accent Mappings */
   .strip-sunbeam {
-    --card-accent: #C2811A;
-    --card-accent-soft: #FEF6E6;
+    --card-accent: #D93829;
   }
 
   .strip-sage {
-    --card-accent: #2F7D57;
-    --card-accent-soft: #ECF7F1;
+    --card-accent: #2D6A4F;
   }
 
   .strip-sky {
-    --card-accent: #256F9C;
-    --card-accent-soft: #ECF5FA;
+    --card-accent: #1E5F8A;
   }
 
   .strip-coral {
-    --card-accent: #C84B4B;
-    --card-accent-soft: #FDF0F0;
+    --card-accent: #C84630;
   }
 
   .strip-lavender {
-    --card-accent: #6454A4;
-    --card-accent-soft: #F2EFFB;
+    --card-accent: #5C4B99;
   }
 
   .scrollbar-none {
@@ -218,15 +193,35 @@
   }
 }
 
+/* ── Organic Hand-Inked Seal Micro-Tremor ────────────────────── */
+@keyframes inkBoil {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0.4px, -0.4px, 0) rotate(0.6deg);
+  }
+}
+
+.ink-boil {
+  animation: inkBoil 3.2s steps(2, end) infinite;
+}
+
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
 /* ── Reduced Motion ──────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  *,
-  ::before,
-  ::after {
+  *, ::before, ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

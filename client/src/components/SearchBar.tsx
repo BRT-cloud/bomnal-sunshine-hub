@@ -1,8 +1,8 @@
 /**
- * 봄날의 햇살 - 검색바 컴포넌트
+ * 봄날의 햇살 - 에디토리얼 밑줄 검색바 컴포넌트
  *
- * - 슬래시(/) 단축키 포커스 지원
- * - 명확한 클리어 버튼 및 포커스 링
+ * - 군더더기 없는 1px 하단 밑줄 입력창
+ * - 슬래시(/) 단축키 포커스 및 클리어 버튼 지원
  */
 import { useEffect, useRef } from "react";
 import { Search, X } from "lucide-react";
@@ -39,7 +39,7 @@ export default function SearchBar({ value, onChange }: SearchBarProps) {
   return (
     <div className="relative" id="search-bar">
       <Search
-        className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+        className="w-4 h-4 absolute left-0 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
         aria-hidden="true"
       />
       <input
@@ -47,29 +47,29 @@ export default function SearchBar({ value, onChange }: SearchBarProps) {
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="도구 이름, 설명 또는 주소 검색"
+        placeholder="도구 검색"
         aria-label="도구 검색"
-        className="w-full h-11 pl-10 pr-11 rounded-xl border border-input bg-card text-[0.9375rem] text-foreground
-                   placeholder:text-muted-foreground/75
-                   focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15
-                   transition-[border-color,box-shadow] duration-150"
+        className="w-full h-10 pl-6 pr-8 bg-transparent border-b border-ink/25 text-[0.9375rem] text-foreground
+                   placeholder:text-muted-foreground/80
+                   focus:outline-none focus:border-ink
+                   transition-[border-color] duration-150"
         id="search-input"
       />
       {value ? (
         <button
           type="button"
           onClick={() => onChange("")}
-          className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md
-                     bg-secondary hover:bg-muted flex items-center justify-center
-                     text-muted-foreground hover:text-foreground transition-colors duration-150"
+          className="absolute right-0 top-1/2 -translate-y-1/2 w-6 h-6 rounded-[2px]
+                     flex items-center justify-center text-muted-foreground hover:text-foreground
+                     transition-colors duration-150"
           aria-label="검색어 지우기"
         >
           <X className="w-3.5 h-3.5" />
         </button>
       ) : (
         <kbd
-          className="hidden sm:inline-flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2
-                     min-w-[1.375rem] h-[1.375rem] px-1.5 rounded-md border border-border bg-secondary/80
+          className="hidden sm:inline-flex items-center justify-center absolute right-0 top-1/2 -translate-y-1/2
+                     min-w-[1.25rem] h-5 px-1 border border-ink/20 rounded-[2px]
                      text-[0.8125rem] font-medium text-muted-foreground pointer-events-none select-none"
           aria-hidden="true"
         >

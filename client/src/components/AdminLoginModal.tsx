@@ -82,23 +82,23 @@ export default function AdminLoginModal({
       initial={prefersReducedMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 backdrop-blur-[3px] p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111113]/45 backdrop-blur-[2px] p-4"
       id="admin-login-modal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-modal-title"
     >
       <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97, y: 6 }}
+        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.98, y: 6 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-sm bg-card rounded-2xl shadow-[0_24px_48px_-12px_rgba(15,23,42,0.18)] p-6 relative border border-border"
+        className="w-full max-w-sm bg-card rounded-[2px] p-6 relative border border-ink"
       >
         {/* 닫기 버튼 */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center
+          className="absolute top-4 right-4 w-8 h-8 rounded-[2px] flex items-center justify-center
                      text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors duration-150"
           aria-label="닫기"
         >
@@ -106,13 +106,13 @@ export default function AdminLoginModal({
         </button>
 
         {/* 헤더 */}
-        <div className="mb-6">
-          <div className="w-11 h-11 rounded-xl bg-[#FEF6E6] text-primary border border-primary/15 flex items-center justify-center mb-3.5">
-            <Lock className="w-5 h-5" aria-hidden="true" />
+        <div className="mb-6 pb-4 border-b border-ink/15">
+          <div className="w-10 h-10 rounded-[2px] border border-ink/20 bg-background text-[#D93829] flex items-center justify-center mb-3.5">
+            <Lock className="w-4 h-4" aria-hidden="true" />
           </div>
           <h3
             id="admin-modal-title"
-            className="text-[1.125rem] font-semibold tracking-[-0.02em] text-foreground"
+            className="text-[1.125rem] font-semibold tracking-[-0.03em] text-foreground"
           >
             관리자 모드
           </h3>
@@ -141,12 +141,12 @@ export default function AdminLoginModal({
                   if (error) setError(false);
                 }}
                 placeholder="비밀번호 입력"
-                className={`w-full h-11 px-3.5 pr-11 rounded-xl border text-[0.9375rem] bg-background
-                           focus:outline-none focus:ring-3 transition-[border-color,box-shadow] duration-150
+                className={`w-full h-11 px-3.5 pr-11 rounded-[2px] border text-[0.9375rem] bg-background
+                           focus:outline-none transition-[border-color] duration-150
                            ${
                              error
-                               ? "border-destructive text-destructive focus:ring-destructive/15"
-                               : "border-input text-foreground focus:border-primary focus:ring-primary/15"
+                               ? "border-destructive text-destructive"
+                               : "border-ink/25 text-foreground focus:border-ink"
                            }`}
                 autoComplete="current-password"
                 disabled={isLoading}
@@ -154,7 +154,7 @@ export default function AdminLoginModal({
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 rounded-md transition-colors duration-150"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 rounded-[2px] transition-colors duration-150"
                 aria-label={showPassword ? "비밀번호 숨기기" : "비밀번호 보기"}
               >
                 {showPassword ? (
@@ -176,16 +176,16 @@ export default function AdminLoginModal({
               type="button"
               onClick={onClose}
               disabled={isLoading}
-              className="flex-1 h-11 rounded-xl border border-border text-[0.9375rem] font-medium
-                         text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors duration-150"
+              className="flex-1 h-11 rounded-[2px] border border-ink/25 text-[0.9375rem] font-medium
+                         text-foreground hover:bg-secondary transition-colors duration-150"
             >
               취소
             </button>
             <button
               type="submit"
               disabled={isLoading}
-              className="flex-1 h-11 rounded-xl bg-primary text-primary-foreground text-[0.9375rem] font-semibold
-                         hover:bg-[#94600C] active:scale-[0.98] transition-[background-color,transform] duration-150 flex items-center justify-center gap-1.5"
+              className="flex-1 h-11 rounded-[2px] bg-foreground text-background text-[0.9375rem] font-semibold
+                         hover:bg-[#C93022] active:scale-[0.98] transition-[background-color,transform] duration-150 flex items-center justify-center gap-1.5"
             >
               {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
               <span>확인</span>
