@@ -2,7 +2,8 @@
  * 봄날의 햇살 - 에디토리얼 밑줄 인덱스 탭 컴포넌트
  *
  * - 1px 하단 헤어라인 규칙 위에 놓이는 밑줄 인덱스 탭
- * - 활성 탭 하단 주홍빛(#D93829) 2px 인디케이터 (layoutId 전환)
+ * - 활성 탭 하단 계절 포인트 2px 인디케이터 (layoutId 전환)
+ * - 숫자 변화 시 부드러운 수직 카운트 팝 애니메이션
  * - 관리자 전용 목차 편집 바로가기
  */
 import { motion, useReducedMotion } from "framer-motion";
@@ -20,7 +21,7 @@ interface CategoryTabsProps {
 }
 
 const DOT_COLORS: Record<string, string> = {
-  "strip-sunbeam": "#D93829",
+  "strip-sunbeam": "var(--season-accent)",
   "strip-sage": "#2D6A4F",
   "strip-sky": "#1E5F8A",
   "strip-coral": "#C84630",
@@ -62,18 +63,24 @@ export default function CategoryTabs({
           }`}
         >
           <span>전체</span>
-          <span
-            className={`text-[0.8125rem] tabular-nums ${
-              activeCategory === "all" ? "text-[#D93829] font-semibold" : "text-muted-foreground"
+          <motion.span
+            key={`all-${totalCount}`}
+            initial={animateMotion ? { y: -4, opacity: 0 } : false}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className={`text-[0.8125rem] tabular-nums inline-block ${
+              activeCategory === "all"
+                ? "text-[var(--season-accent)] font-semibold"
+                : "text-muted-foreground"
             }`}
           >
             {totalCount}
-          </span>
+          </motion.span>
           {activeCategory === "all" && (
             <motion.span
               layoutId={animateMotion ? "active-category-line" : undefined}
               transition={{ type: "spring", stiffness: 460, damping: 36 }}
-              className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#D93829]"
+              className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--season-accent)]"
               aria-hidden="true"
             />
           )}
@@ -83,7 +90,7 @@ export default function CategoryTabs({
         {categories.map((cat) => {
           const isActive = activeCategory === cat.id;
           const count = counts[cat.id] || 0;
-          const dotColor = DOT_COLORS[cat.colorClass] ?? "#D93829";
+          const dotColor = DOT_COLORS[cat.colorClass] ?? "var(--season-accent)";
 
           return (
             <button
@@ -105,18 +112,24 @@ export default function CategoryTabs({
                 aria-hidden="true"
               />
               <span>{cat.label}</span>
-              <span
-                className={`text-[0.8125rem] tabular-nums ${
-                  isActive ? "text-[#D93829] font-semibold" : "text-muted-foreground"
+              <motion.span
+                key={`${cat.id}-${count}`}
+                initial={animateMotion ? { y: -4, opacity: 0 } : false}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className={`text-[0.8125rem] tabular-nums inline-block ${
+                  isActive
+                    ? "text-[var(--season-accent)] font-semibold"
+                    : "text-muted-foreground"
                 }`}
               >
                 {count}
-              </span>
+              </motion.span>
               {isActive && (
                 <motion.span
                   layoutId={animateMotion ? "active-category-line" : undefined}
                   transition={{ type: "spring", stiffness: 460, damping: 36 }}
-                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#D93829]"
+                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--season-accent)]"
                   aria-hidden="true"
                 />
               )}

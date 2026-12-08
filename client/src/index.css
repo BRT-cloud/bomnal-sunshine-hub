@@ -1,6 +1,6 @@
 /*
- * 봄날의 햇살 — Archival Paper, Ink & Sunbeam Thread
- * Palette: Paper #ECEBE5, Elevated Paper #F5F4EE, Ink #111113, Sunlit Vermilion #D93829 / #C93022
+ * 봄날의 햇살 — 4-Season Editorial Paper, Ink & Sunbeam Thread
+ * Seasons: Spring (3-5월), Summer (6-8월), Autumn (9-11월), Winter (12-2월)
  * Typography: Geist + Pretendard Variable (Strictly 2 font families)
  */
 
@@ -36,12 +36,12 @@
   --color-ring: var(--ring);
 
   /* Editorial Paper & Ink Palette */
-  --color-paper: #ECEBE5;
-  --color-paper-elevated: #F5F4EE;
-  --color-ink: #111113;
-  --color-ink-light: #55544E;
-  --color-vermilion: #D93829;
-  --color-vermilion-solid: #C93022;
+  --color-paper: var(--background);
+  --color-paper-elevated: var(--card);
+  --color-ink: var(--foreground);
+  --color-ink-light: var(--muted-foreground);
+  --color-vermilion: var(--season-accent);
+  --color-vermilion-solid: var(--season-accent-solid);
   --color-sage: #2D6A4F;
   --color-sky: #1E5F8A;
   --color-coral: #C84630;
@@ -57,27 +57,112 @@
   --text-sm: 0.8125rem;
 }
 
-:root {
+/* Default / Fallback (Spring) */
+:root,
+[data-season="spring"] {
   --radius: 2px;
-  --primary: #C93022;
-  --primary-foreground: #FFFFFF;
-  --background: #ECEBE5;
-  --foreground: #111113;
-  --card: #F5F4EE;
-  --card-foreground: #111113;
-  --popover: #F5F4EE;
-  --popover-foreground: #111113;
-  --secondary: #E3E1D9;
-  --secondary-foreground: #111113;
-  --muted: #E3E1D9;
-  --muted-foreground: #55544E;
-  --accent: #E3E1D9;
-  --accent-foreground: #111113;
+  --background: #F5ECE9;
+  --page-gradient: linear-gradient(180deg, #F8EFEA 0%, #F4E9E5 48%, #EFE2DC 100%);
+  --card: #FCF7F5;
+  --card-foreground: #171214;
+  --popover: #FCF7F5;
+  --popover-foreground: #171214;
+  --secondary: #EADBD5;
+  --secondary-foreground: #171214;
+  --muted: #EADBD5;
+  --muted-foreground: #594B4F;
+  --accent: #EADBD5;
+  --accent-foreground: #171214;
+  --header-bg: rgba(248, 239, 234, 0.9);
+  --foreground: #171214;
   --destructive: #B91C1C;
   --destructive-foreground: #FFFFFF;
-  --border: rgba(17, 17, 19, 0.14);
-  --input: rgba(17, 17, 19, 0.24);
-  --ring: #111113;
+  --border: rgba(23, 18, 20, 0.14);
+  --input: rgba(23, 18, 20, 0.24);
+  --ring: #171214;
+  --season-accent: #D93829;
+  --season-accent-solid: #C42E20;
+  --season-spotlight: rgba(217, 56, 41, 0.09);
+  --primary: var(--season-accent-solid);
+  --primary-foreground: #FFFFFF;
+}
+
+/* Summer (6~8월) */
+[data-season="summer"] {
+  --background: #E7F0EC;
+  --page-gradient: linear-gradient(180deg, #EDF6F4 0%, #E5F0EC 48%, #DCEAE6 100%);
+  --card: #F4FAF8;
+  --card-foreground: #0F1A17;
+  --popover: #F4FAF8;
+  --popover-foreground: #0F1A17;
+  --secondary: #D6E6E0;
+  --secondary-foreground: #0F1A17;
+  --muted: #D6E6E0;
+  --muted-foreground: #425A53;
+  --accent: #D6E6E0;
+  --accent-foreground: #0F1A17;
+  --header-bg: rgba(237, 246, 244, 0.9);
+  --foreground: #0F1A17;
+  --border: rgba(15, 26, 23, 0.14);
+  --input: rgba(15, 26, 23, 0.24);
+  --ring: #0F1A17;
+  --season-accent: #1F6E52;
+  --season-accent-solid: #185A42;
+  --season-spotlight: rgba(31, 110, 82, 0.09);
+  --primary: var(--season-accent-solid);
+  --primary-foreground: #FFFFFF;
+}
+
+/* Autumn (9~11월) */
+[data-season="autumn"] {
+  --background: #F2E7D8;
+  --page-gradient: linear-gradient(180deg, #F6EDE0 0%, #F0E3D1 48%, #E7D6BE 100%);
+  --card: #FAF4EA;
+  --card-foreground: #1B140E;
+  --popover: #FAF4EA;
+  --popover-foreground: #1B140E;
+  --secondary: #E4D4BE;
+  --secondary-foreground: #1B140E;
+  --muted: #E4D4BE;
+  --muted-foreground: #5E4D3E;
+  --accent: #E4D4BE;
+  --accent-foreground: #1B140E;
+  --header-bg: rgba(246, 237, 224, 0.9);
+  --foreground: #1B140E;
+  --border: rgba(27, 20, 14, 0.14);
+  --input: rgba(27, 20, 14, 0.24);
+  --ring: #1B140E;
+  --season-accent: #C2411D;
+  --season-accent-solid: #A93514;
+  --season-spotlight: rgba(194, 65, 29, 0.095);
+  --primary: var(--season-accent-solid);
+  --primary-foreground: #FFFFFF;
+}
+
+/* Winter (12~2월) */
+[data-season="winter"] {
+  --background: #E6EDF4;
+  --page-gradient: linear-gradient(180deg, #EEF3F8 0%, #E4ECF4 48%, #D8E4F0 100%);
+  --card: #F5F8FC;
+  --card-foreground: #101722;
+  --popover: #F5F8FC;
+  --popover-foreground: #101722;
+  --secondary: #D4E0EC;
+  --secondary-foreground: #101722;
+  --muted: #D4E0EC;
+  --muted-foreground: #455468;
+  --accent: #D4E0EC;
+  --accent-foreground: #101722;
+  --header-bg: rgba(238, 243, 248, 0.9);
+  --foreground: #101722;
+  --border: rgba(16, 23, 34, 0.14);
+  --input: rgba(16, 23, 34, 0.24);
+  --ring: #101722;
+  --season-accent: #1B5680;
+  --season-accent-solid: #164669;
+  --season-spotlight: rgba(27, 86, 128, 0.095);
+  --primary: var(--season-accent-solid);
+  --primary-foreground: #FFFFFF;
 }
 
 /* ── Base Layer ──────────────────────────────────────────────── */
@@ -91,7 +176,10 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    background-color: var(--background);
+    background-image: var(--page-gradient);
+    background-attachment: fixed;
+    color: var(--foreground);
     font-family: var(--font-body);
     font-size: var(--text-body);
     line-height: 1.6;
@@ -99,6 +187,9 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
+    transition:
+      background-color 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 240ms ease-out;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -120,8 +211,8 @@
   }
 
   ::selection {
-    background-color: #111113;
-    color: #ECEBE5;
+    background-color: var(--foreground);
+    color: var(--background);
   }
 }
 
@@ -150,11 +241,21 @@
     }
   }
 
+  /* Full-page seasonal canvas backdrop */
+  .season-canvas {
+    background-color: var(--background);
+    background-image: var(--page-gradient);
+    background-attachment: fixed;
+    transition:
+      background-color 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 240ms ease-out;
+  }
+
   /* Flush 1px Hairline Editorial Archive Cell */
   .archive-cell {
-    background-color: var(--background);
+    background-color: color-mix(in srgb, var(--background) 78%, transparent);
     position: relative;
-    --card-accent: #D93829;
+    --card-accent: var(--season-accent);
     transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -162,9 +263,18 @@
     background-color: var(--card);
   }
 
+  .archive-spotlight {
+    background: radial-gradient(
+      280px circle at var(--mx, 50%) var(--my, 50%),
+      var(--season-spotlight),
+      transparent 70%
+    );
+    transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
   /* Persisted Category Accent Mappings */
   .strip-sunbeam {
-    --card-accent: #D93829;
+    --card-accent: var(--season-accent);
   }
 
   .strip-sage {

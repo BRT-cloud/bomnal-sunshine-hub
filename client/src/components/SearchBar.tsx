@@ -49,9 +49,9 @@ export default function SearchBar({ value, onChange }: SearchBarProps) {
         onChange={(e) => onChange(e.target.value)}
         placeholder="도구 검색"
         aria-label="도구 검색"
-        className="w-full h-10 pl-6 pr-8 bg-transparent border-b border-ink/25 text-[0.9375rem] text-foreground
+        className="w-full h-10 pl-6 pr-8 bg-transparent border-b border-foreground/25 text-[0.9375rem] text-foreground
                    placeholder:text-muted-foreground/80
-                   focus:outline-none focus:border-ink
+                   focus:outline-none focus:border-foreground
                    transition-[border-color] duration-150"
         id="search-input"
       />
@@ -69,7 +69,7 @@ export default function SearchBar({ value, onChange }: SearchBarProps) {
       ) : (
         <kbd
           className="hidden sm:inline-flex items-center justify-center absolute right-0 top-1/2 -translate-y-1/2
-                     min-w-[1.25rem] h-5 px-1 border border-ink/20 rounded-[2px]
+                     min-w-[1.25rem] h-5 px-1 border border-foreground/20 rounded-[2px]
                      text-[0.8125rem] font-medium text-muted-foreground pointer-events-none select-none"
           aria-hidden="true"
         >

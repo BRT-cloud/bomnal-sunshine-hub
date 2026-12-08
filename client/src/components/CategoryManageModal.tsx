@@ -212,8 +212,9 @@ export default function CategoryManageModal({
       onClick={(e) => e.target === overlayRef.current && onClose()}
       initial={prefersReducedMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
+      exit={prefersReducedMotion ? undefined : { opacity: 0 }}
       transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111113]/45 backdrop-blur-[2px] p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/45 backdrop-blur-[2px] p-4"
       id="category-manage-modal"
       role="dialog"
       aria-modal="true"
@@ -222,8 +223,9 @@ export default function CategoryManageModal({
       <motion.div
         initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.98, y: 6 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.97, y: 8 }}
         transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-lg bg-card rounded-[2px] p-6 relative border border-ink flex flex-col max-h-[90vh]"
+        className="w-full max-w-lg bg-card rounded-[2px] p-6 relative border border-foreground flex flex-col max-h-[90vh]"
       >
         {/* 닫기 버튼 */}
         <button
@@ -237,9 +239,9 @@ export default function CategoryManageModal({
         </button>
 
         {/* 헤더 */}
-        <div className="mb-4 pb-4 border-b border-ink/15">
+        <div className="mb-4 pb-4 border-b border-foreground/15">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-[2px] border border-ink/20 bg-background text-[#D93829] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-[2px] border border-foreground/20 bg-background text-[var(--season-accent)] flex items-center justify-center shrink-0">
               <FolderTree className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
@@ -258,7 +260,7 @@ export default function CategoryManageModal({
 
         {/* 카테고리 목록 스크롤 영역 */}
         <div className="flex-1 overflow-y-auto pr-0.5 space-y-3">
-          <div className="divide-y divide-ink/15 border border-ink/20 rounded-[2px] overflow-hidden bg-background">
+          <div className="divide-y divide-foreground/15 border border-foreground/20 rounded-[2px] overflow-hidden bg-background">
             {categories.map((cat, idx) => {
               const isEditing = editingId === cat.id;
               const accentColor =
@@ -273,7 +275,7 @@ export default function CategoryManageModal({
                         type="text"
                         value={editIcon}
                         onChange={(e) => setEditIcon(e.target.value)}
-                        className="w-10 h-10 text-center text-[1.125rem] rounded-[2px] border border-ink/25 bg-background focus:outline-none focus:border-ink"
+                        className="w-10 h-10 text-center text-[1.125rem] rounded-[2px] border border-foreground/25 bg-background focus:outline-none focus:border-foreground"
                         title="아이콘"
                         maxLength={4}
                       />
@@ -282,7 +284,7 @@ export default function CategoryManageModal({
                         value={editLabel}
                         onChange={(e) => setEditLabel(e.target.value)}
                         placeholder="목차 이름"
-                        className="flex-1 h-10 px-3 rounded-[2px] border border-ink/25 bg-background text-[0.9375rem] font-semibold text-foreground focus:outline-none focus:border-ink"
+                        className="flex-1 h-10 px-3 rounded-[2px] border border-foreground/25 bg-background text-[0.9375rem] font-semibold text-foreground focus:outline-none focus:border-foreground"
                       />
                     </div>
 
@@ -291,7 +293,7 @@ export default function CategoryManageModal({
                       value={editDesc}
                       onChange={(e) => setEditDesc(e.target.value)}
                       placeholder="목차 설명"
-                      className="w-full h-10 px-3 rounded-[2px] border border-ink/25 bg-background text-[0.8125rem] text-foreground focus:outline-none focus:border-ink"
+                      className="w-full h-10 px-3 rounded-[2px] border border-foreground/25 bg-background text-[0.8125rem] text-foreground focus:outline-none focus:border-foreground"
                     />
 
                     {/* 색상 선택 */}
@@ -322,14 +324,14 @@ export default function CategoryManageModal({
                       <button
                         type="button"
                         onClick={() => setEditingId(null)}
-                        className="h-9 px-3 text-[0.8125rem] font-medium rounded-[2px] border border-ink/25 bg-background text-foreground hover:bg-secondary transition-colors duration-150"
+                        className="h-9 px-3 text-[0.8125rem] font-medium rounded-[2px] border border-foreground/25 bg-background text-foreground hover:bg-secondary transition-colors duration-150"
                       >
                         취소
                       </button>
                       <button
                         type="button"
                         onClick={() => handleSaveEdit(cat.id)}
-                        className="h-9 px-3.5 text-[0.8125rem] font-semibold rounded-[2px] bg-[#C93022] text-white hover:bg-[#A82519] transition-colors duration-150"
+                        className="h-9 px-3.5 text-[0.8125rem] font-semibold rounded-[2px] bg-primary text-primary-foreground hover:opacity-90 transition-opacity duration-150"
                       >
                         저장
                       </button>
@@ -339,8 +341,10 @@ export default function CategoryManageModal({
               }
 
               return (
-                <div
+                <motion.div
                   key={cat.id}
+                  layout={!prefersReducedMotion}
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
                   className="flex items-center justify-between px-3.5 py-3 bg-background hover:bg-card transition-colors duration-150"
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -368,7 +372,7 @@ export default function CategoryManageModal({
                       </button>
                     </div>
 
-                    <span className="w-8 h-8 rounded-[2px] bg-card border border-ink/15 flex items-center justify-center text-[0.9375rem] shrink-0">
+                    <span className="w-8 h-8 rounded-[2px] bg-card border border-foreground/15 flex items-center justify-center text-[0.9375rem] shrink-0">
                       {cat.icon}
                     </span>
 
@@ -407,7 +411,7 @@ export default function CategoryManageModal({
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>
@@ -416,10 +420,10 @@ export default function CategoryManageModal({
           {isAdding ? (
             <form
               onSubmit={handleAddCategory}
-              className="p-4 rounded-[2px] border border-ink bg-background space-y-3"
+              className="p-4 rounded-[2px] border border-foreground bg-background space-y-3"
             >
               <h5 className="text-[0.8125rem] font-semibold text-foreground flex items-center gap-1.5">
-                <Plus className="w-3.5 h-3.5 text-[#D93829]" aria-hidden="true" />
+                <Plus className="w-3.5 h-3.5 text-[var(--season-accent)]" aria-hidden="true" />
                 <span>새 목차 추가</span>
               </h5>
               <div className="flex items-center gap-2">
@@ -427,7 +431,7 @@ export default function CategoryManageModal({
                   type="text"
                   value={newIcon}
                   onChange={(e) => setNewIcon(e.target.value)}
-                  className="w-10 h-10 text-center text-[1.125rem] rounded-[2px] border border-ink/25 bg-card focus:outline-none focus:border-ink"
+                  className="w-10 h-10 text-center text-[1.125rem] rounded-[2px] border border-foreground/25 bg-card focus:outline-none focus:border-foreground"
                   title="아이콘"
                   maxLength={4}
                 />
@@ -436,7 +440,7 @@ export default function CategoryManageModal({
                   value={newLabel}
                   onChange={(e) => setNewLabel(e.target.value)}
                   placeholder="예: 프로젝트 학습"
-                  className="flex-1 h-10 px-3 rounded-[2px] border border-ink/25 bg-card text-[0.9375rem] font-semibold text-foreground focus:outline-none focus:border-ink"
+                  className="flex-1 h-10 px-3 rounded-[2px] border border-foreground/25 bg-card text-[0.9375rem] font-semibold text-foreground focus:outline-none focus:border-foreground"
                   autoFocus
                 />
               </div>
@@ -446,7 +450,7 @@ export default function CategoryManageModal({
                 value={newDesc}
                 onChange={(e) => setNewDesc(e.target.value)}
                 placeholder="목차에 대한 간단한 설명"
-                className="w-full h-10 px-3 rounded-[2px] border border-ink/25 bg-card text-[0.8125rem] text-foreground focus:outline-none focus:border-ink"
+                className="w-full h-10 px-3 rounded-[2px] border border-foreground/25 bg-card text-[0.8125rem] text-foreground focus:outline-none focus:border-foreground"
               />
 
               <div className="flex items-center gap-2.5 pt-0.5">
@@ -476,13 +480,13 @@ export default function CategoryManageModal({
                 <button
                   type="button"
                   onClick={() => setIsAdding(false)}
-                  className="h-9 px-3 text-[0.8125rem] font-medium rounded-[2px] border border-ink/25 bg-card text-foreground hover:bg-secondary transition-colors duration-150"
+                  className="h-9 px-3 text-[0.8125rem] font-medium rounded-[2px] border border-foreground/25 bg-card text-foreground hover:bg-secondary transition-colors duration-150"
                 >
                   취소
                 </button>
                 <button
                   type="submit"
-                  className="h-9 px-4 text-[0.8125rem] font-semibold rounded-[2px] bg-[#C93022] text-white hover:bg-[#A82519] transition-colors duration-150"
+                  className="h-9 px-4 text-[0.8125rem] font-semibold rounded-[2px] bg-primary text-primary-foreground hover:opacity-90 transition-opacity duration-150"
                 >
                   추가하기
                 </button>
@@ -492,7 +496,7 @@ export default function CategoryManageModal({
             <button
               type="button"
               onClick={() => setIsAdding(true)}
-              className="w-full h-10 rounded-[2px] border border-dashed border-ink/25 hover:border-ink text-[0.8125rem] font-semibold text-muted-foreground hover:text-foreground flex items-center justify-center gap-1.5 hover:bg-background transition-[color,background-color,border-color] duration-150"
+              className="w-full h-10 rounded-[2px] border border-dashed border-foreground/25 hover:border-foreground text-[0.8125rem] font-semibold text-muted-foreground hover:text-foreground flex items-center justify-center gap-1.5 hover:bg-background transition-[color,background-color,border-color] duration-150"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               <span>새 목차 추가하기</span>
@@ -501,7 +505,7 @@ export default function CategoryManageModal({
         </div>
 
         {/* 모달 푸터 */}
-        <div className="mt-5 pt-4 border-t border-ink/15 flex items-center justify-between">
+        <div className="mt-5 pt-4 border-t border-foreground/15 flex items-center justify-between">
           <button
             type="button"
             onClick={handleReset}
@@ -513,7 +517,7 @@ export default function CategoryManageModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-10 px-5 rounded-[2px] bg-foreground text-background text-[0.8125rem] font-semibold hover:bg-[#C93022] transition-colors duration-150"
+            className="h-10 px-5 rounded-[2px] bg-foreground text-background text-[0.8125rem] font-semibold hover:bg-primary hover:text-primary-foreground transition-colors duration-150"
           >
             완료
           </button>
