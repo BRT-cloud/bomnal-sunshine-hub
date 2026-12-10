@@ -1,10 +1,9 @@
 /**
- * 봄날의 햇살 - 키네틱 에디토리얼 포스터 마스트헤드 (HeroSection)
+ * 봄날의 햇살 - 따스한 햇살 마스트헤드 섹션 (HeroSection)
  *
- * - 단어별 마스크 상승 키네틱 타이포그래피 (70ms 스태거)
- * - 마우스 포인터 연동 Zero-Rerender 패럴랙스 (useMotionValue + useSpring)
- * - 계절 포인트 색상이 연동되는 이중 가닥 햇살 실과 흐르는 대시 펄스
- * - 실시간 날짜 연동 기본값 + 사계절 배경 미리보기 전환 스위치(자동/봄/여름/가을/겨울)
+ * - Gowun Batang 명조체 H1 마스크 상승 키네틱 타이포그래피
+ * - 마우스 포인터 패럴랙스에 반응하는 햇살 광휘와 SunCharacter
+ * - 계절 배경 미리보기 전환 스위치 (자동 / 봄 / 여름 / 가을 / 겨울)
  */
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from "framer-motion";
 import type { Season } from "../lib/season";
@@ -19,7 +18,7 @@ interface HeroSectionProps {
 }
 
 const HEADLINE_WORDS_LINE1 = ["오늘", "필요한", "도구를,"];
-const HEADLINE_WORDS_LINE2 = ["햇살처럼", "가까이."];
+const HEADLINE_WORDS_LINE2 = ["봄날의", "햇살처럼", "가까이."];
 
 export default function HeroSection({
   season,
@@ -34,15 +33,14 @@ export default function HeroSection({
 
   const formattedDate = `${dateInfo.year}. ${String(dateInfo.month).padStart(2, "0")}. ${String(dateInfo.date).padStart(2, "0")}`;
 
-  // 마우스 포인터 기반 패럴랙스 (리렌더 없이 GPU transform만 구동)
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
   const smoothX = useSpring(pointerX, { stiffness: 120, damping: 22 });
   const smoothY = useSpring(pointerY, { stiffness: 120, damping: 22 });
 
-  const washX = useTransform(smoothX, [-0.5, 0.5], [-12, 12]);
-  const washY = useTransform(smoothY, [-0.5, 0.5], [-8, 8]);
-  const sealX = useTransform(smoothX, [-0.5, 0.5], [8, -8]);
+  const washX = useTransform(smoothX, [-0.5, 0.5], [-14, 14]);
+  const washY = useTransform(smoothY, [-0.5, 0.5], [-9, 9]);
+  const sealX = useTransform(smoothX, [-0.5, 0.5], [9, -9]);
   const sealY = useTransform(smoothY, [-0.5, 0.5], [6, -6]);
 
   const handlePointerMove = (e: React.MouseEvent<HTMLElement>) => {
@@ -66,12 +64,12 @@ export default function HeroSection({
 
   return (
     <section
-      className="relative -mt-16 pt-24 pb-10 md:pt-32 md:pb-12 overflow-hidden border-b border-foreground/15"
+      className="relative -mt-16 pt-24 pb-8 md:pt-28 md:pb-10 overflow-hidden border-b border-border/80"
       id="hero"
       onMouseMove={handlePointerMove}
       onMouseLeave={handlePointerLeave}
     >
-      {/* y=0부터 자연스럽게 스며드는 계절별 종이 워시 (포인터 패럴랙스) */}
+      {/* y=0부터 번지는 계절별 햇살 광휘 */}
       <motion.div
         className="absolute -inset-4 pointer-events-none"
         style={{
@@ -83,118 +81,65 @@ export default function HeroSection({
       />
 
       <div className="container relative z-10">
-        {/* 마스크 상승 키네틱 타이포그래피 헤드라인 */}
-        <h1 className="text-[clamp(2.25rem,5.4vw,4.5rem)] leading-[1.08] tracking-[-0.045em] font-semibold text-foreground max-w-5xl">
-          <span className="inline-flex flex-wrap gap-x-[0.26em]">
-            {HEADLINE_WORDS_LINE1.map((word, idx) => (
-              <span
-                key={`l1-${word}`}
-                className="overflow-hidden inline-block align-bottom pb-[0.06em]"
-              >
-                <motion.span
-                  className="inline-block"
-                  initial={animateMotion ? { y: "110%", opacity: 0 } : false}
-                  animate={{ y: "0%", opacity: 1 }}
-                  transition={
-                    animateMotion
-                      ? {
-                          duration: 0.56,
-                          delay: idx * 0.07,
-                          ease: [0.22, 1, 0.36, 1],
-                        }
-                      : { duration: 0 }
-                  }
-                >
-                  {word}
-                </motion.span>
-              </span>
-            ))}
-          </span>
-          <br className="hidden sm:inline" />{" "}
-          <span className="inline-flex flex-wrap gap-x-[0.26em]">
-            {HEADLINE_WORDS_LINE2.map((word, idx) => (
-              <span
-                key={`l2-${word}`}
-                className="overflow-hidden inline-block align-bottom pb-[0.06em]"
-              >
-                <motion.span
-                  className="inline-block"
-                  initial={animateMotion ? { y: "110%", opacity: 0 } : false}
-                  animate={{ y: "0%", opacity: 1 }}
-                  transition={
-                    animateMotion
-                      ? {
-                          duration: 0.56,
-                          delay: (HEADLINE_WORDS_LINE1.length + idx) * 0.07,
-                          ease: [0.22, 1, 0.36, 1],
-                        }
-                      : { duration: 0 }
-                  }
-                >
-                  {word}
-                </motion.span>
-              </span>
-            ))}
-          </span>
-        </h1>
-
-        {/* 비대칭 에디토리얼 하단 12컬럼 행 */}
-        <div className="mt-7 md:mt-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-end">
-          <div className="md:col-span-7 space-y-4">
-            {/* 이중 가닥 계절 포인트 실 SVG 헤어라인 */}
-            <svg
-              viewBox="0 0 380 22"
-              className="w-64 sm:w-80 h-5 overflow-visible"
-              aria-hidden="true"
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          {/* 좌측: 명조 H1 + 햇살 안내 */}
+          <div className="md:col-span-8 space-y-4">
+            <h1
+              className="text-[clamp(2rem,4.4vw,3.5rem)] leading-[1.15] tracking-[-0.03em] font-bold text-foreground"
+              style={{ fontFamily: "var(--font-display)" }}
             >
-              {/* 보조 잉크 파동 실 */}
-              <motion.path
-                d="M2 15 C58 8, 92 20, 148 12 C202 5, 236 17, 294 11 C328 7, 354 14, 378 10"
-                fill="none"
-                stroke="currentColor"
-                strokeOpacity="0.22"
-                strokeWidth="1"
-                strokeDasharray="3 5"
-                strokeLinecap="round"
-                initial={animateMotion ? { pathLength: 0, opacity: 0 } : false}
-                animate={{ pathLength: 1, opacity: 1 }}
-                transition={
-                  animateMotion
-                    ? { duration: 1.05, delay: 0.2, ease: [0.22, 1, 0.36, 1] }
-                    : { duration: 0 }
-                }
-              />
-
-              {/* 메인 계절 포인트 실 */}
-              <motion.path
-                d="M2 12 C48 12, 72 3, 124 5 C172 7, 196 17, 248 11 C292 6, 330 14, 378 9"
-                fill="none"
-                stroke="var(--season-accent)"
-                strokeWidth="1.65"
-                strokeLinecap="round"
-                initial={animateMotion ? { pathLength: 0, opacity: 0.35 } : false}
-                animate={{ pathLength: 1, opacity: 1 }}
-                transition={
-                  animateMotion
-                    ? { duration: 1, delay: 0.14, ease: [0.22, 1, 0.36, 1] }
-                    : { duration: 0 }
-                }
-              />
-
-              {/* 실 위를 흘러가는 햇살 펄스 대시 */}
-              {animateMotion && (
-                <motion.path
-                  d="M2 12 C48 12, 72 3, 124 5 C172 7, 196 17, 248 11 C292 6, 330 14, 378 9"
-                  fill="none"
-                  stroke="var(--background)"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeDasharray="14 200"
-                  animate={{ strokeDashoffset: [214, -214] }}
-                  transition={{ duration: 4.8, repeat: Infinity, ease: "linear" }}
-                />
-              )}
-            </svg>
+              <span className="inline-flex flex-wrap gap-x-[0.26em]">
+                {HEADLINE_WORDS_LINE1.map((word, idx) => (
+                  <span
+                    key={`l1-${word}`}
+                    className="overflow-hidden inline-block align-bottom pb-[0.06em]"
+                  >
+                    <motion.span
+                      className="inline-block"
+                      initial={animateMotion ? { y: "110%", opacity: 0 } : false}
+                      animate={{ y: "0%", opacity: 1 }}
+                      transition={
+                        animateMotion
+                          ? {
+                              duration: 0.55,
+                              delay: idx * 0.07,
+                              ease: [0.22, 1, 0.36, 1],
+                            }
+                          : { duration: 0 }
+                      }
+                    >
+                      {word}
+                    </motion.span>
+                  </span>
+                ))}
+              </span>
+              <br />
+              <span className="inline-flex flex-wrap gap-x-[0.26em]">
+                {HEADLINE_WORDS_LINE2.map((word, idx) => (
+                  <span
+                    key={`l2-${word}`}
+                    className="overflow-hidden inline-block align-bottom pb-[0.06em]"
+                  >
+                    <motion.span
+                      className="inline-block"
+                      initial={animateMotion ? { y: "110%", opacity: 0 } : false}
+                      animate={{ y: "0%", opacity: 1 }}
+                      transition={
+                        animateMotion
+                          ? {
+                              duration: 0.55,
+                              delay: (HEADLINE_WORDS_LINE1.length + idx) * 0.07,
+                              ease: [0.22, 1, 0.36, 1],
+                            }
+                          : { duration: 0 }
+                      }
+                    >
+                      {word}
+                    </motion.span>
+                  </span>
+                ))}
+              </span>
+            </h1>
 
             <motion.p
               key={`${season}-${seasonOverride}`}
@@ -205,7 +150,7 @@ export default function HeroSection({
                   ? { duration: 0.35, ease: [0.22, 1, 0.36, 1] }
                   : { duration: 0 }
               }
-              className="text-[0.9375rem] leading-[1.6] text-muted-foreground max-w-[52ch]"
+              className="text-[0.9375rem] leading-[1.6] text-muted-foreground max-w-[54ch]"
             >
               {seasonOverride === "auto"
                 ? `${dateInfo.month}월의 ${currentSeason.name}, ${currentSeason.subtitle}`
@@ -213,9 +158,10 @@ export default function HeroSection({
             </motion.p>
           </div>
 
-          <div className="md:col-span-5 flex flex-col items-start md:items-end justify-end gap-4">
-            <div className="flex items-end justify-between md:justify-end gap-5 w-full md:w-auto">
-              <div className="space-y-2 pb-1">
+          {/* 우측: 빛나는 태양 엠블럼 & 계절 미리보기 전환 */}
+          <div className="md:col-span-4 flex flex-col items-start md:items-end gap-4">
+            <div className="flex items-center justify-between md:justify-end gap-5 w-full md:w-auto">
+              <div className="space-y-2">
                 <span className="block text-[0.8125rem] tabular-nums text-muted-foreground md:text-right">
                   {formattedDate}
                 </span>
@@ -225,7 +171,7 @@ export default function HeroSection({
                   role="radiogroup"
                   aria-label="계절 배경 미리보기"
                   id="season-preview-switcher"
-                  className="inline-flex items-center border border-foreground/20 rounded-[2px] bg-card/75 p-0.5"
+                  className="inline-flex items-center rounded-full sunlit-glass p-1"
                 >
                   {seasonOptions.map((opt) => {
                     const isSelected = seasonOverride === opt.value;
@@ -237,7 +183,7 @@ export default function HeroSection({
                         aria-checked={isSelected}
                         id={`season-btn-${opt.value}`}
                         onClick={() => onSelectSeason(opt.value)}
-                        className={`relative px-2.5 py-1 text-[0.8125rem] font-medium rounded-[2px] transition-colors duration-150 whitespace-nowrap ${
+                        className={`relative px-2.5 py-1 text-[0.8125rem] font-medium rounded-full transition-colors duration-150 whitespace-nowrap ${
                           isSelected
                             ? "text-primary-foreground"
                             : "text-muted-foreground hover:text-foreground"
@@ -246,8 +192,8 @@ export default function HeroSection({
                         {isSelected && (
                           <motion.span
                             layoutId={animateMotion ? "season-switcher-pill" : undefined}
-                            transition={{ type: "spring", stiffness: 440, damping: 34 }}
-                            className="absolute inset-0 rounded-[2px] bg-primary"
+                            transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                            className="absolute inset-0 rounded-full bg-primary"
                             aria-hidden="true"
                           />
                         )}
@@ -267,9 +213,10 @@ export default function HeroSection({
                 animate={{ opacity: 1, scale: 1 }}
                 transition={
                   animateMotion
-                    ? { duration: 0.5, delay: 0.18, ease: [0.22, 1, 0.36, 1] }
+                    ? { duration: 0.5, delay: 0.16, ease: [0.22, 1, 0.36, 1] }
                     : { duration: 0 }
                 }
+                className="hidden sm:block"
               >
                 <SunCharacter
                   size="md"

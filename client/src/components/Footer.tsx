@@ -1,5 +1,5 @@
 /**
- * 봄날의 햇살 - 에디토리얼 콜로폰 푸터 컴포넌트
+ * 봄날의 햇살 - 따뜻한 햇살 푸터 컴포넌트
  */
 
 interface FooterProps {
@@ -12,7 +12,7 @@ export default function Footer({
   onToggleMotion,
 }: FooterProps) {
   return (
-    <footer className="mt-auto border-t border-foreground/15 bg-card/55 backdrop-blur-xs relative z-10">
+    <footer className="mt-auto border-t border-border/80 bg-card/60 backdrop-blur-xs relative z-10">
       <div className="container py-7">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           {/* Left: Brand */}
@@ -22,16 +22,27 @@ export default function Footer({
               className="w-[18px] h-[18px] shrink-0"
               aria-hidden="true"
             >
-              <path
-                d="M3 16 C7 15, 9 7, 13.5 7.5 C17.5 8, 16.5 14.5, 13.5 15 C10.5 15.5, 10.5 9.5, 14.5 9 C18.5 8.5, 19.5 13, 21.5 11.5"
+              <circle
+                cx="12"
+                cy="12"
+                r="8.5"
                 fill="none"
                 stroke="var(--season-accent)"
-                strokeWidth="1.7"
-                strokeLinecap="round"
+                strokeWidth="1"
+                strokeOpacity="0.4"
               />
-              <circle cx="13.5" cy="11.5" r="2.2" fill="var(--foreground)" />
+              <circle cx="12" cy="12" r="3.4" fill="var(--season-accent)" />
+              <g stroke="var(--season-accent)" strokeWidth="1.4" strokeLinecap="round">
+                <line x1="12" y1="2" x2="12" y2="5.5" />
+                <line x1="12" y1="18.5" x2="12" y2="22" />
+                <line x1="2" y1="12" x2="5.5" y2="12" />
+                <line x1="18.5" y1="12" x2="22" y2="12" />
+              </g>
             </svg>
-            <span className="text-[0.9375rem] font-semibold tracking-[-0.02em] text-foreground">
+            <span
+              className="text-[0.9375rem] font-bold text-foreground"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
               봄날의 햇살
             </span>
             <span className="text-[0.8125rem] text-muted-foreground">

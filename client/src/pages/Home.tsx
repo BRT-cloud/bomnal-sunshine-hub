@@ -1,11 +1,10 @@
 /**
  * 봄날의 햇살 — 메인 홈 페이지
  *
- * - 시스템 날짜 기반 4계절 전체 배경 & 모션 자동 전환 (봄 3~5월, 여름 6~8월, 가을 9~11월, 겨울 12~2월)
+ * - 시스템 날짜 기반 4계절 전체 배경 & 쏟아지는 햇살 모션 자동 전환 (3~5월 봄, 6~8월 여름, 9~11월 가을, 12~2월 겨울)
  * - 사계절 미리보기 전환 스위치 (자동/봄/여름/가을/겨울)
- * - 스크롤 연동 진행 스레드(ScrollThread) 및 계절별 풀스크린 모션(AmbientScene)
- * - 키네틱 타이포그래피 & 포인터 패럴랙스 마스트헤드(HeroSection)
- * - 스프링 레이아웃 모핑(AnimatePresence + layout) 기반 격자/목록 아카이브 전환
+ * - 원형 궤도 도구 스테이지 (OrbitalToolStage) & 펼침 카드 덱 (FanningCardStage) 전환
+ * - 구글 스프레드시트 실시간 동기화 상태 및 원클릭 전송
  */
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -13,13 +12,14 @@ import Header from "../components/Header";
 import HeroSection from "../components/HeroSection";
 import CategoryTabs from "../components/CategoryTabs";
 import SearchBar from "../components/SearchBar";
-import LinkCard from "../components/LinkCard";
 import Footer from "../components/Footer";
 import AddLinkModal from "../components/AddLinkModal";
 import AdminLoginModal from "../components/AdminLoginModal";
 import CategoryManageModal from "../components/CategoryManageModal";
 import AmbientScene from "../components/motion/AmbientScene";
 import ScrollThread from "../components/motion/ScrollThread";
+import OrbitalToolStage from "../components/motion/OrbitalToolStage";
+import FanningCardStage from "../components/FanningCardStage";
 import type { LinkItem, Category } from "../data/links";
 import type { Season } from "../lib/season";
 import { getCurrentSeason } from "../lib/season";
@@ -40,86 +40,18 @@ import {
   Cloud,
   CloudUpload,
   ShieldCheck,
-  LayoutGrid,
-  List,
+  Orbit,
+  Layers,
 } from "lucide-react";
 import { toast } from "sonner";
 
 const ACCENT_DOT_COLORS: Record<string, string> = {
   "strip-sunbeam": "var(--season-accent)",
-  "strip-sage": "#2D6A4F",
-  "strip-sky": "#1E5F8A",
-  "strip-coral": "#C84630",
-  "strip-lavender": "#5C4B99",
+  "strip-sage": "#1D7050",
+  "strip-sky": "#1D5B8A",
+  "strip-coral": "#C24D1A",
+  "strip-lavender": "#614E9E",
 };
-
-function KineticSolarCompass({ animateMotion }: { animateMotion: boolean }) {
-  return (
-    <div
-      className="relative w-16 h-16 mx-auto mb-5 flex items-center justify-center"
-      aria-hidden="true"
-    >
-      {/* 동심원 햇살 파동 */}
-      {animateMotion && (
-        <motion.span
-          className="absolute inset-0 rounded-full border border-[var(--season-accent)]/35"
-          animate={{ scale: [0.85, 1.35], opacity: [0.55, 0] }}
-          transition={{ duration: 2.6, repeat: Infinity, ease: "easeOut" }}
-        />
-      )}
-
-      {/* 외곽 회전 눈금 링 */}
-      <motion.svg
-        viewBox="0 0 64 64"
-        className="w-full h-full overflow-visible"
-        animate={animateMotion ? { rotate: 360 } : undefined}
-        transition={
-          animateMotion
-            ? { duration: 24, repeat: Infinity, ease: "linear" }
-            : undefined
-        }
-      >
-        <circle
-          cx="32"
-          cy="32"
-          r="28"
-          fill="var(--background)"
-          stroke="var(--foreground)"
-          strokeWidth="1"
-          strokeDasharray="2 4"
-        />
-        {[0, 90, 180, 270].map((deg) => (
-          <line
-            key={deg}
-            x1="32"
-            y1="2"
-            x2="32"
-            y2="7"
-            stroke="var(--foreground)"
-            strokeWidth="1.2"
-            transform={`rotate(${deg} 32 32)`}
-          />
-        ))}
-      </motion.svg>
-
-      {/* 흔들리는 계절 포인트 나침반 바늘 */}
-      <motion.svg
-        viewBox="0 0 64 64"
-        className="absolute inset-0 w-full h-full"
-        animate={animateMotion ? { rotate: [-14, 18, -10, 12, -14] } : undefined}
-        transition={
-          animateMotion
-            ? { duration: 5.5, repeat: Infinity, ease: "easeInOut" }
-            : undefined
-        }
-      >
-        <polygon points="32,13 36,32 32,29 28,32" fill="var(--season-accent)" />
-        <polygon points="32,51 36,32 32,35 28,32" fill="var(--foreground)" opacity="0.35" />
-        <circle cx="32" cy="32" r="2.5" fill="var(--foreground)" />
-      </motion.svg>
-    </div>
-  );
-}
 
 export default function Home() {
   const { isAdmin, password } = useAdmin();
@@ -128,7 +60,7 @@ export default function Home() {
   const [categories, setCategories] = useState<Category[]>(getAllCategories);
   const [activeCategory, setActiveCategory] = useState<string | "all">("all");
   const [search, setSearch] = useState("");
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [viewMode, setViewMode] = useState<"orbit" | "fan">("orbit");
   const [motionEnabled, setMotionEnabled] = useState(true);
   const [isPushingCloud, setIsPushingCloud] = useState(false);
   const [seasonOverride, setSeasonOverride] = useState<Season | "auto">("auto");
@@ -144,7 +76,7 @@ export default function Home() {
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
 
-  // 루트 html 요소에 data-season 동기화 (body 배경 및 포털/토스트 전체 반영)
+  // 루트 html 요소에 data-season 동기화
   useEffect(() => {
     document.documentElement.setAttribute("data-season", activeSeason);
   }, [activeSeason]);
@@ -213,11 +145,6 @@ export default function Home() {
     return result;
   }, [links, activeCategory, search, categories]);
 
-  const getColorClass = (category: string): string => {
-    const cat = categories.find((c) => c.id === category);
-    return cat?.colorClass ?? "strip-sunbeam";
-  };
-
   // 삭제 처리
   const handleDelete = useCallback(
     (id: string) => {
@@ -271,6 +198,11 @@ export default function Home() {
     return categories.find((c) => c.id === activeCategory);
   }, [activeCategory, categories]);
 
+  const openAddModal = () => {
+    setEditingLink(null);
+    setShowAddModal(true);
+  };
+
   return (
     <div
       id="top"
@@ -279,24 +211,21 @@ export default function Home() {
         !motionEnabled ? "reduce-motion" : ""
       }`}
     >
-      {/* 스크롤 연동 상단 & 우측 여백 실 */}
+      {/* 스크롤 연동 상단 & 우측 여백 햇살 실 */}
       <ScrollThread motionEnabled={motionEnabled} />
 
-      {/* 사계절 풀스크린 맞춤 모션 그래픽 */}
+      {/* 쏟아지는 햇살 & 사계절 풀스크린 모션 그래픽 */}
       <AmbientScene season={activeSeason} motionEnabled={motionEnabled} />
 
       {/* 헤더 */}
       <Header
-        onOpenAdd={() => {
-          setEditingLink(null);
-          setShowAddModal(true);
-        }}
+        onOpenAdd={openAddModal}
         onOpenManageCategories={() => setShowCategoryModal(true)}
         onOpenLogin={() => setShowLoginModal(true)}
         motionEnabled={motionEnabled}
       />
 
-      {/* 키네틱 에디토리얼 마스트헤드 + 계절 미리보기 전환 */}
+      {/* 따스한 햇살 마스트헤드 + 계절 미리보기 전환 */}
       <HeroSection
         season={activeSeason}
         seasonOverride={seasonOverride}
@@ -305,7 +234,7 @@ export default function Home() {
       />
 
       {/* 메인 콘텐츠 영역 */}
-      <main className="container flex-1 pt-8 pb-20 relative z-10" id="main-content">
+      <main className="container flex-1 pt-7 pb-20 relative z-10" id="main-content">
         {/* 관리자 툴바 (관리자 모드 로그인 시 노출) */}
         <AnimatePresence>
           {isAdmin && (
@@ -314,10 +243,10 @@ export default function Home() {
               animate={{ opacity: 1, y: 0 }}
               exit={animateMotion ? { opacity: 0, y: -8 } : undefined}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="mb-8 px-4 py-3 rounded-[2px] bg-card/85 backdrop-blur-xs border border-foreground/20 flex flex-wrap items-center justify-between gap-3"
+              className="mb-7 px-5 py-3.5 rounded-3xl sunlit-glass flex flex-wrap items-center justify-between gap-3"
             >
               <div className="flex items-center gap-2.5 text-[0.9375rem] font-semibold text-foreground">
-                <span className="w-7 h-7 rounded-[2px] border border-foreground/15 bg-background text-[var(--season-accent)] flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-full border border-border bg-background text-[var(--season-accent)] flex items-center justify-center shrink-0">
                   <ShieldCheck className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span>관리자 모드</span>
@@ -332,14 +261,14 @@ export default function Home() {
                     type="button"
                     onClick={handlePushToCloud}
                     disabled={isPushingCloud}
-                    className="h-9 px-3 rounded-[2px] bg-background border border-foreground/20 text-[0.8125rem] font-medium text-foreground hover:border-foreground hover:bg-foreground hover:text-background transition-colors duration-150 inline-flex items-center gap-1.5"
+                    className="h-9 px-3.5 rounded-full bg-card border border-border text-[0.8125rem] font-medium text-foreground hover:border-[var(--season-accent)] transition-colors duration-150 inline-flex items-center gap-1.5"
                     title="현재 브라우저에 저장된 도구 목록을 구글 시트에 즉시 덮어씁니다"
                   >
-                    <CloudUpload className="w-3.5 h-3.5" aria-hidden="true" />
+                    <CloudUpload className="w-3.5 h-3.5 text-[var(--season-accent)]" aria-hidden="true" />
                     <span>{isPushingCloud ? "동기화 중..." : "시트로 내보내기"}</span>
                   </button>
                 ) : (
-                  <span className="h-9 px-3 rounded-[2px] bg-secondary text-[0.8125rem] font-medium text-muted-foreground inline-flex items-center gap-1.5">
+                  <span className="h-9 px-3.5 rounded-full bg-secondary/80 text-[0.8125rem] font-medium text-muted-foreground inline-flex items-center gap-1.5">
                     <Cloud className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>로컬 저장 모드</span>
                   </span>
@@ -348,19 +277,16 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => setShowCategoryModal(true)}
-                  className="h-9 px-3 rounded-[2px] bg-background border border-foreground/20 text-[0.8125rem] font-medium text-foreground hover:border-foreground hover:bg-foreground hover:text-background transition-colors duration-150 inline-flex items-center gap-1.5"
+                  className="h-9 px-3.5 rounded-full bg-card border border-border text-[0.8125rem] font-medium text-foreground hover:border-[var(--season-accent)] transition-colors duration-150 inline-flex items-center gap-1.5"
                 >
-                  <FolderTree className="w-3.5 h-3.5" aria-hidden="true" />
+                  <FolderTree className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
                   <span>목차 관리</span>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => {
-                    setEditingLink(null);
-                    setShowAddModal(true);
-                  }}
-                  className="h-9 px-3.5 rounded-[2px] bg-primary text-primary-foreground text-[0.8125rem] font-semibold hover:opacity-90 transition-opacity duration-150 inline-flex items-center gap-1.5"
+                  onClick={openAddModal}
+                  className="h-9 px-4 rounded-full bg-primary text-primary-foreground text-[0.8125rem] font-semibold hover:opacity-90 transition-opacity duration-150 inline-flex items-center gap-1.5"
                 >
                   <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>도구 추가</span>
@@ -369,7 +295,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={handleResetLinks}
-                  className="h-9 w-9 rounded-[2px] border border-transparent text-muted-foreground hover:text-destructive hover:border-foreground/20 transition-colors duration-150 inline-flex items-center justify-center"
+                  className="h-9 w-9 rounded-full border border-transparent text-muted-foreground hover:text-destructive hover:bg-rose-50 transition-colors duration-150 inline-flex items-center justify-center"
                   title="전체 도구 초기화"
                   aria-label="전체 도구 초기화"
                 >
@@ -380,8 +306,8 @@ export default function Home() {
           )}
         </AnimatePresence>
 
-        {/* 에디토리얼 인덱스 바: 카테고리 탭 + 검색 + 뷰 전환 */}
-        <div className="border-b border-foreground/15 mb-8 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+        {/* 카테고리 레일 + 검색 + 원형 궤도 / 펼침 카드 전환 */}
+        <div className="mb-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <CategoryTabs
             categories={categories}
             activeCategory={activeCategory}
@@ -392,47 +318,66 @@ export default function Home() {
             motionEnabled={motionEnabled}
           />
 
-          <div className="pb-2.5 flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
             <div className="flex-1 lg:w-64">
               <SearchBar value={search} onChange={setSearch} />
             </div>
 
+            {/* 원형 궤도 / 펼침 카드 보기 전환 */}
             <div
               role="radiogroup"
-              aria-label="보기 방식"
-              className="inline-flex items-center border border-foreground/20 rounded-[2px] bg-background/70 shrink-0"
+              aria-label="도구 표시 방식"
+              id="view-mode-switcher"
+              className="inline-flex items-center rounded-full sunlit-glass p-1 shrink-0"
             >
               <button
                 type="button"
                 role="radio"
-                aria-checked={viewMode === "grid"}
-                onClick={() => setViewMode("grid")}
-                className={`h-9 px-2.5 inline-flex items-center gap-1.5 text-[0.8125rem] font-medium transition-colors duration-150 ${
-                  viewMode === "grid"
-                    ? "bg-foreground text-background"
+                aria-checked={viewMode === "orbit"}
+                onClick={() => setViewMode("orbit")}
+                className={`relative h-9 px-3 rounded-full inline-flex items-center gap-1.5 text-[0.8125rem] font-medium transition-colors duration-150 ${
+                  viewMode === "orbit"
+                    ? "text-primary-foreground font-semibold"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
-                title="격자 보기"
-                aria-label="격자 보기"
+                title="원형 궤도로 보기"
+                aria-label="원형 궤도로 보기"
               >
-                <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">격자</span>
+                {viewMode === "orbit" && (
+                  <motion.span
+                    layoutId={animateMotion ? "view-mode-pill" : undefined}
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-primary"
+                    aria-hidden="true"
+                  />
+                )}
+                <Orbit className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
+                <span className="relative z-10 hidden sm:inline">원형 궤도</span>
               </button>
+
               <button
                 type="button"
                 role="radio"
-                aria-checked={viewMode === "list"}
-                onClick={() => setViewMode("list")}
-                className={`h-9 px-2.5 inline-flex items-center gap-1.5 text-[0.8125rem] font-medium transition-colors duration-150 border-l border-foreground/20 ${
-                  viewMode === "list"
-                    ? "bg-foreground text-background"
+                aria-checked={viewMode === "fan"}
+                onClick={() => setViewMode("fan")}
+                className={`relative h-9 px-3 rounded-full inline-flex items-center gap-1.5 text-[0.8125rem] font-medium transition-colors duration-150 ${
+                  viewMode === "fan"
+                    ? "text-primary-foreground font-semibold"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
-                title="목록 보기"
-                aria-label="목록 보기"
+                title="펼침 카드로 보기"
+                aria-label="펼침 카드로 보기"
               >
-                <List className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">목록</span>
+                {viewMode === "fan" && (
+                  <motion.span
+                    layoutId={animateMotion ? "view-mode-pill" : undefined}
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-primary"
+                    aria-hidden="true"
+                  />
+                )}
+                <Layers className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
+                <span className="relative z-10 hidden sm:inline">펼침 카드</span>
               </button>
             </div>
           </div>
@@ -469,107 +414,34 @@ export default function Home() {
           )}
         </AnimatePresence>
 
-        {/* 아카이브 링크 그리드 / 인덱스 목록 (스프링 레이아웃 모핑) */}
-        {filteredLinks.length > 0 ? (
-          viewMode === "grid" ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-foreground/15">
-              <AnimatePresence mode="popLayout">
-                {filteredLinks.map((link, i) => (
-                  <motion.div
-                    key={link.id}
-                    layout={animateMotion ? "position" : false}
-                    initial={animateMotion ? { opacity: 0, y: 10, scale: 0.98 } : false}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={animateMotion ? { opacity: 0, scale: 0.96 } : undefined}
-                    transition={{
-                      duration: 0.24,
-                      delay: animateMotion ? Math.min(i * 0.03, 0.22) : 0,
-                      ease: [0.22, 1, 0.36, 1],
-                      layout: { type: "spring", stiffness: 360, damping: 32 },
-                    }}
-                  >
-                    <LinkCard
-                      link={link}
-                      colorClass={getColorClass(link.category)}
-                      isAdmin={isAdmin}
-                      onEdit={(item) => setEditingLink(item)}
-                      onDelete={handleDelete}
-                      index={i}
-                      viewMode="grid"
-                    />
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
-          ) : (
-            <div className="border-t border-foreground/15">
-              <AnimatePresence mode="popLayout">
-                {filteredLinks.map((link, i) => (
-                  <motion.div
-                    key={link.id}
-                    layout={animateMotion ? "position" : false}
-                    initial={animateMotion ? { opacity: 0, y: 6 } : false}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={animateMotion ? { opacity: 0, y: -4 } : undefined}
-                    transition={{
-                      duration: 0.2,
-                      delay: animateMotion ? Math.min(i * 0.025, 0.18) : 0,
-                      ease: [0.22, 1, 0.36, 1],
-                      layout: { type: "spring", stiffness: 380, damping: 34 },
-                    }}
-                  >
-                    <LinkCard
-                      link={link}
-                      colorClass={getColorClass(link.category)}
-                      isAdmin={isAdmin}
-                      onEdit={(item) => setEditingLink(item)}
-                      onDelete={handleDelete}
-                      index={i}
-                      viewMode="list"
-                    />
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
-          )
+        {/* 원형 궤도 스테이지 vs 펼침 카드 스테이지 */}
+        {viewMode === "orbit" ? (
+          <OrbitalToolStage
+            links={filteredLinks}
+            categories={categories}
+            activeCategory={activeCategory}
+            onSelectCategory={setActiveCategory}
+            isAdmin={isAdmin}
+            onEdit={(item) => setEditingLink(item)}
+            onDelete={handleDelete}
+            onOpenAdd={openAddModal}
+            motionEnabled={motionEnabled}
+            search={search}
+            currentCategoryInfo={currentCategoryInfo}
+          />
         ) : (
-          /* 키네틱 솔라 컴퍼스 빈 화면 */
-          <motion.div
-            initial={animateMotion ? { opacity: 0, y: 10 } : false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="text-center py-16 px-6 rounded-[2px] bg-card/75 backdrop-blur-xs border border-foreground/15 max-w-xl mx-auto my-8"
-          >
-            <KineticSolarCompass animateMotion={animateMotion} />
-            <h2 className="text-[1.125rem] font-semibold tracking-[-0.03em] text-foreground">
-              {search
-                ? `"${search}"에 해당하는 도구를 찾지 못했습니다`
-                : activeCategory === "all"
-                  ? "아직 등록된 도구가 없습니다"
-                  : `'${currentCategoryInfo?.label || ""}' 목차에 등록된 도구가 없습니다`}
-            </h2>
-            <p className="text-[0.9375rem] text-muted-foreground mt-2 max-w-[44ch] mx-auto leading-[1.6]">
-              {isAdmin
-                ? "상단의 '도구 추가' 버튼을 눌러 자주 쓰는 웹앱이나 수업 도구의 링크를 등록해보세요."
-                : "교사용 도구를 준비하고 있습니다. 잠시 후 다시 확인해주세요."}
-            </p>
-
-            {isAdmin && (
-              <motion.button
-                type="button"
-                whileHover={animateMotion ? { scale: 1.02 } : undefined}
-                whileTap={animateMotion ? { scale: 0.98 } : undefined}
-                onClick={() => {
-                  setEditingLink(null);
-                  setShowAddModal(true);
-                }}
-                className="mt-6 h-10 px-5 rounded-[2px] bg-foreground text-background text-[0.9375rem] font-semibold hover:bg-primary hover:text-primary-foreground transition-colors duration-150 inline-flex items-center gap-1.5"
-              >
-                <Plus className="w-4 h-4" aria-hidden="true" />
-                <span>새 도구 등록하기</span>
-              </motion.button>
-            )}
-          </motion.div>
+          <FanningCardStage
+            links={filteredLinks}
+            categories={categories}
+            activeCategory={activeCategory}
+            isAdmin={isAdmin}
+            onEdit={(item) => setEditingLink(item)}
+            onDelete={handleDelete}
+            onOpenAdd={openAddModal}
+            motionEnabled={motionEnabled}
+            search={search}
+            currentCategoryInfo={currentCategoryInfo}
+          />
         )}
       </main>
 
@@ -579,7 +451,7 @@ export default function Home() {
         onToggleMotion={() => setMotionEnabled((prev) => !prev)}
       />
 
-      {/* 모달창들 (퇴장 트랜지션 포함) */}
+      {/* 모달창들 */}
       <AnimatePresence>
         {(showAddModal || editingLink) && (
           <AddLinkModal

@@ -94,7 +94,7 @@ export default function AdminLoginModal({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.97, y: 8 }}
         transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-sm bg-card rounded-[2px] p-6 relative border border-foreground"
+        className="w-full max-w-sm bg-card rounded-3xl p-6 relative border border-border shadow-2xl"
       >
         {/* 닫기 버튼 */}
         <button
@@ -109,7 +109,7 @@ export default function AdminLoginModal({
 
         {/* 헤더 */}
         <div className="mb-6 pb-4 border-b border-foreground/15">
-          <div className="w-10 h-10 rounded-[2px] border border-foreground/20 bg-background text-[var(--season-accent)] flex items-center justify-center mb-3.5">
+          <div className="w-10 h-10 rounded-2xl border border-border bg-background text-[var(--season-accent)] flex items-center justify-center mb-3.5">
             <Lock className="w-4 h-4" aria-hidden="true" />
           </div>
           <h3
@@ -143,7 +143,7 @@ export default function AdminLoginModal({
                   if (error) setError(false);
                 }}
                 placeholder="비밀번호 입력"
-                className={`w-full h-11 px-3.5 pr-11 rounded-[2px] border text-[0.9375rem] bg-background
+                className={`w-full h-11 px-3.5 pr-11 rounded-2xl border text-[0.9375rem] bg-background
                            focus:outline-none transition-[border-color] duration-150
                            ${
                              error
@@ -178,7 +178,7 @@ export default function AdminLoginModal({
               type="button"
               onClick={onClose}
               disabled={isLoading}
-              className="flex-1 h-11 rounded-[2px] border border-foreground/25 text-[0.9375rem] font-medium
+              className="flex-1 h-11 rounded-full border border-border text-[0.9375rem] font-medium
                          text-foreground hover:bg-secondary transition-colors duration-150"
             >
               취소
@@ -186,8 +186,8 @@ export default function AdminLoginModal({
             <button
               type="submit"
               disabled={isLoading}
-              className="flex-1 h-11 rounded-[2px] bg-foreground text-background text-[0.9375rem] font-semibold
-                         hover:bg-primary hover:text-primary-foreground active:scale-[0.98] transition-[background-color,transform] duration-150 flex items-center justify-center gap-1.5"
+              className="flex-1 h-11 rounded-full bg-primary text-primary-foreground text-[0.9375rem] font-semibold
+                         hover:opacity-90 active:scale-[0.98] transition-[opacity,transform] duration-150 flex items-center justify-center gap-1.5"
             >
               {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
               <span>확인</span>

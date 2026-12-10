@@ -225,7 +225,7 @@ export default function CategoryManageModal({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.97, y: 8 }}
         transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-lg bg-card rounded-[2px] p-6 relative border border-foreground flex flex-col max-h-[90vh]"
+        className="w-full max-w-lg bg-card rounded-3xl p-6 relative border border-border shadow-2xl flex flex-col max-h-[90vh]"
       >
         {/* 닫기 버튼 */}
         <button
@@ -241,7 +241,7 @@ export default function CategoryManageModal({
         {/* 헤더 */}
         <div className="mb-4 pb-4 border-b border-foreground/15">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-[2px] border border-foreground/20 bg-background text-[var(--season-accent)] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-2xl border border-border bg-background text-[var(--season-accent)] flex items-center justify-center shrink-0">
               <FolderTree className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
@@ -260,7 +260,7 @@ export default function CategoryManageModal({
 
         {/* 카테고리 목록 스크롤 영역 */}
         <div className="flex-1 overflow-y-auto pr-0.5 space-y-3">
-          <div className="divide-y divide-foreground/15 border border-foreground/20 rounded-[2px] overflow-hidden bg-background">
+          <div className="divide-y divide-border border border-border rounded-2xl overflow-hidden bg-background">
             {categories.map((cat, idx) => {
               const isEditing = editingId === cat.id;
               const accentColor =
@@ -517,7 +517,7 @@ export default function CategoryManageModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-10 px-5 rounded-[2px] bg-foreground text-background text-[0.8125rem] font-semibold hover:bg-primary hover:text-primary-foreground transition-colors duration-150"
+            className="h-10 px-5 rounded-full bg-primary text-primary-foreground text-[0.8125rem] font-semibold hover:opacity-90 transition-opacity duration-150"
           >
             완료
           </button>
