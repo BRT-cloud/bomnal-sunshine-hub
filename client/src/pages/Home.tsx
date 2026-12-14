@@ -18,7 +18,7 @@ import AdminLoginModal from "../components/AdminLoginModal";
 import CategoryManageModal from "../components/CategoryManageModal";
 import AmbientScene from "../components/motion/AmbientScene";
 import ScrollThread from "../components/motion/ScrollThread";
-import OrbitalToolStage from "../components/motion/OrbitalToolStage";
+import ScrollCardDeck from "../components/motion/ScrollCardDeck";
 import FanningCardStage from "../components/FanningCardStage";
 import type { LinkItem, Category } from "../data/links";
 import type { Season } from "../lib/season";
@@ -40,8 +40,8 @@ import {
   Cloud,
   CloudUpload,
   ShieldCheck,
-  Orbit,
-  Layers,
+  Rows3,
+  LayoutGrid,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -60,7 +60,7 @@ export default function Home() {
   const [categories, setCategories] = useState<Category[]>(getAllCategories);
   const [activeCategory, setActiveCategory] = useState<string | "all">("all");
   const [search, setSearch] = useState("");
-  const [viewMode, setViewMode] = useState<"orbit" | "fan">("orbit");
+  const [viewMode, setViewMode] = useState<"deck" | "fan">("deck");
   const [motionEnabled, setMotionEnabled] = useState(true);
   const [isPushingCloud, setIsPushingCloud] = useState(false);
   const [seasonOverride, setSeasonOverride] = useState<Season | "auto">("auto");
@@ -234,7 +234,7 @@ export default function Home() {
       />
 
       {/* 메인 콘텐츠 영역 */}
-      <main className="container flex-1 pt-7 pb-20 relative z-10" id="main-content">
+      <main className="container flex-1 pt-4 pb-16 relative z-10" id="main-content">
         {/* 관리자 툴바 (관리자 모드 로그인 시 노출) */}
         <AnimatePresence>
           {isAdmin && (
@@ -243,7 +243,7 @@ export default function Home() {
               animate={{ opacity: 1, y: 0 }}
               exit={animateMotion ? { opacity: 0, y: -8 } : undefined}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="mb-7 px-5 py-3.5 rounded-3xl sunlit-glass flex flex-wrap items-center justify-between gap-3"
+              className="mb-5 px-5 py-3.5 rounded-3xl sunlit-glass flex flex-wrap items-center justify-between gap-3"
             >
               <div className="flex items-center gap-2.5 text-[0.9375rem] font-semibold text-foreground">
                 <span className="w-8 h-8 rounded-full border border-border bg-background text-[var(--season-accent)] flex items-center justify-center shrink-0">
@@ -307,7 +307,7 @@ export default function Home() {
         </AnimatePresence>
 
         {/* 카테고리 레일 + 검색 + 원형 궤도 / 펼침 카드 전환 */}
-        <div className="mb-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="mb-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <CategoryTabs
             categories={categories}
             activeCategory={activeCategory}
@@ -323,7 +323,7 @@ export default function Home() {
               <SearchBar value={search} onChange={setSearch} />
             </div>
 
-            {/* 원형 궤도 / 펼침 카드 보기 전환 */}
+            {/* 카드 섹션 / 한눈에 보기 전환 */}
             <div
               role="radiogroup"
               aria-label="도구 표시 방식"
@@ -333,17 +333,17 @@ export default function Home() {
               <button
                 type="button"
                 role="radio"
-                aria-checked={viewMode === "orbit"}
-                onClick={() => setViewMode("orbit")}
+                aria-checked={viewMode === "deck"}
+                onClick={() => setViewMode("deck")}
                 className={`relative h-9 px-3 rounded-full inline-flex items-center gap-1.5 text-[0.8125rem] font-medium transition-colors duration-150 ${
-                  viewMode === "orbit"
+                  viewMode === "deck"
                     ? "text-primary-foreground font-semibold"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
-                title="원형 궤도로 보기"
-                aria-label="원형 궤도로 보기"
+                title="스크롤 카드 섹션으로 보기"
+                aria-label="스크롤 카드 섹션으로 보기"
               >
-                {viewMode === "orbit" && (
+                {viewMode === "deck" && (
                   <motion.span
                     layoutId={animateMotion ? "view-mode-pill" : undefined}
                     transition={{ type: "spring", stiffness: 420, damping: 32 }}
@@ -351,8 +351,8 @@ export default function Home() {
                     aria-hidden="true"
                   />
                 )}
-                <Orbit className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
-                <span className="relative z-10 hidden sm:inline">원형 궤도</span>
+                <Rows3 className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
+                <span className="relative z-10 hidden sm:inline">카드 섹션</span>
               </button>
 
               <button
@@ -365,8 +365,8 @@ export default function Home() {
                     ? "text-primary-foreground font-semibold"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
-                title="펼침 카드로 보기"
-                aria-label="펼침 카드로 보기"
+                title="한눈에 보기"
+                aria-label="한눈에 보기"
               >
                 {viewMode === "fan" && (
                   <motion.span
@@ -376,8 +376,8 @@ export default function Home() {
                     aria-hidden="true"
                   />
                 )}
-                <Layers className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
-                <span className="relative z-10 hidden sm:inline">펼침 카드</span>
+                <LayoutGrid className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
+                <span className="relative z-10 hidden sm:inline">한눈에 보기</span>
               </button>
             </div>
           </div>
@@ -414,9 +414,9 @@ export default function Home() {
           )}
         </AnimatePresence>
 
-        {/* 원형 궤도 스테이지 vs 펼침 카드 스테이지 */}
-        {viewMode === "orbit" ? (
-          <OrbitalToolStage
+        {/* 스크롤 카드 섹션 vs 한눈에 보기 그리드 */}
+        {viewMode === "deck" ? (
+          <ScrollCardDeck
             links={filteredLinks}
             categories={categories}
             activeCategory={activeCategory}
