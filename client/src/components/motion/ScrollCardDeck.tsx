@@ -19,6 +19,7 @@ import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
+  Globe,
   Link2,
   Pencil,
   Plus,
@@ -68,6 +69,123 @@ interface DeckCardItem {
   isPlaceholder?: boolean;
   originalLink?: LinkItem;
   categoryId?: string;
+}
+
+const PREVIEW_VIRTUAL_WIDTH = 1280;
+
+function LiveSitePreview({
+  url,
+  title,
+  icon,
+  useFallback,
+  accentColor,
+  shouldLoad,
+}: {
+  url: string;
+  title: string;
+  icon?: string;
+  useFallback: boolean;
+  accentColor: string;
+  shouldLoad: boolean;
+}) {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 380, height: 280 });
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    setLoaded(false);
+  }, [url]);
+
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setSize({ width: rect.width, height: rect.height });
+      }
+    };
+
+    update();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const scale = Math.max(size.width / PREVIEW_VIRTUAL_WIDTH, 0.18);
+  const virtualHeight = Math.ceil(size.height / scale);
+
+  return (
+    <div
+      ref={viewportRef}
+      className="relative flex-1 w-full h-full overflow-hidden bg-background"
+    >
+      {/* 로딩 중 또는 iframe 차단 시 배경 햇살 폴백 */}
+      <div
+        className={`absolute inset-0 flex flex-col items-center justify-center p-5 text-center transition-opacity duration-300 ${
+          loaded ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
+        style={{
+          background:
+            "radial-gradient(circle at 75% 20%, var(--season-beam) 0%, var(--card-accent-soft) 55%, var(--background) 100%)",
+        }}
+      >
+        <div
+          className="w-14 h-14 rounded-2xl bg-card/95 border border-border/80 shadow-[0_12px_28px_-10px_rgba(90,58,16,0.18)] flex items-center justify-center text-[1.75rem]"
+          style={{ color: accentColor }}
+        >
+          {useFallback ? (
+            <Link2 className="w-6 h-6" aria-hidden="true" />
+          ) : (
+            <span>{icon}</span>
+          )}
+        </div>
+        <span className="mt-3 text-[0.8125rem] font-medium text-foreground truncate max-w-[240px]">
+          {title}
+        </span>
+        <span className="mt-1 text-[0.8125rem] text-muted-foreground">
+          메인 화면 불러오는 중...
+        </span>
+      </div>
+
+      {/* 실시간 축소 iframe (스크롤/드래그 간섭 방지를 위해 pointer-events 비활성화) */}
+      {shouldLoad && (
+        <iframe
+          src={url}
+          title={`${title} 메인 화면 미리보기`}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+          onLoad={() => setLoaded(true)}
+          tabIndex={-1}
+          aria-hidden="true"
+          className={`absolute top-0 left-0 border-0 bg-white pointer-events-none select-none transition-opacity duration-300 ${
+            loaded ? "opacity-100" : "opacity-0"
+          }`}
+          style={{
+            width: `${PREVIEW_VIRTUAL_WIDTH}px`,
+            height: `${virtualHeight}px`,
+            transform: `scale(${scale})`,
+            transformOrigin: "top left",
+          }}
+        />
+      )}
+
+      {/* 호버 시 노출되는 새 탭 열기 안내 배지 */}
+      <div className="absolute inset-x-0 bottom-0 p-3 flex justify-end bg-gradient-to-t from-black/25 via-black/5 to-transparent opacity-0 group-hover/preview:opacity-100 transition-opacity duration-200 pointer-events-none">
+        <span className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-card/95 border border-border/80 text-[0.8125rem] font-semibold text-foreground shadow-sm">
+          <span>새 탭으로 열기</span>
+          <ArrowUpRight
+            className="w-3.5 h-3.5"
+            style={{ color: accentColor }}
+            aria-hidden="true"
+          />
+        </span>
+      </div>
+    </div>
+  );
 }
 
 function StackedDeckTrack({
@@ -298,7 +416,7 @@ function StackedDeckTrack({
                 />
 
                 {/* 좌측 콘텐츠 영역 */}
-                <div className="relative z-10 md:col-span-7 flex flex-col justify-between gap-5 h-full">
+                <div className="relative z-10 md:col-span-6 flex flex-col justify-between gap-5 h-full">
                   <div>
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5 text-[0.8125rem] font-medium text-muted-foreground">
@@ -429,57 +547,163 @@ function StackedDeckTrack({
                   </div>
                 </div>
 
-                {/* 우측 햇살 비주얼 쇼케이스 패널 */}
+                {/* 우측 실시간 사이트 미리보기 쇼케이스 패널 */}
                 <div
-                  className="relative z-10 hidden md:flex md:col-span-5 h-full min-h-[260px] rounded-2xl border border-border/70 overflow-hidden flex-col items-center justify-center p-6 text-center"
+                  className="relative z-10 hidden md:flex md:col-span-6 h-full min-h-[280px] rounded-2xl border border-border/75 overflow-hidden flex-col justify-between p-3 lg:p-3.5 group/preview"
                   style={{
                     background:
-                      "radial-gradient(circle at 75% 20%, var(--season-beam) 0%, var(--card-accent-soft) 52%, var(--background) 100%)",
+                      "radial-gradient(circle at 82% 14%, var(--season-beam) 0%, var(--card-accent-soft) 50%, var(--background) 100%)",
                   }}
                 >
-                  {/* 대형 트렌디 배경 순번 워터마크 */}
-                  <span
-                    className="absolute -bottom-5 right-3 text-[6.5rem] leading-none font-bold tabular-nums select-none pointer-events-none"
-                    style={{ color: accentColor, opacity: 0.1 }}
-                    aria-hidden="true"
-                  >
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-
-                  {/* 사선 햇살 광택 */}
-                  <span
-                    className="absolute -top-14 -right-14 w-48 h-48 rounded-full pointer-events-none"
-                    style={{
-                      background:
-                        "radial-gradient(circle, rgba(255, 255, 255, 0.78) 0%, transparent 72%)",
-                    }}
-                    aria-hidden="true"
-                  />
-
-                  <motion.div
-                    animate={
-                      isFront && animateMotion ? { y: [0, -7, 0] } : undefined
-                    }
-                    transition={
-                      isFront && animateMotion
-                        ? { duration: 4.2, repeat: Infinity, ease: "easeInOut" }
+                  {/* 인터랙티브 미니 브라우저 프레임 */}
+                  <div
+                    onClick={
+                      item.url
+                        ? (e) => {
+                            e.stopPropagation();
+                            window.open(item.url, "_blank", "noopener,noreferrer");
+                          }
                         : undefined
                     }
-                    className="relative z-10 w-22 h-22 rounded-3xl bg-card/92 border border-border shadow-[0_16px_36px_-10px_rgba(90,58,16,0.18)] flex items-center justify-center text-[2.4rem]"
-                    style={{ color: accentColor }}
+                    className={`relative z-10 flex-1 rounded-xl bg-card/95 border border-border/80 shadow-[0_18px_40px_-14px_rgba(90,58,16,0.18)] flex flex-col overflow-hidden transition-transform duration-300 ease-out ${
+                      item.url ? "cursor-pointer group-hover/preview:-translate-y-0.5" : ""
+                    }`}
                   >
-                    {useFallback ? (
-                      <Link2 className="w-10 h-10" aria-hidden="true" />
-                    ) : (
-                      <span>{item.icon}</span>
-                    )}
-                  </motion.div>
+                    {/* 상단 미니 브라우저 주소 바 */}
+                    <div className="px-3 py-2 border-b border-border/70 bg-background/85 flex items-center gap-2 shrink-0">
+                      <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+                        <span className="w-2.5 h-2.5 rounded-full bg-rose-400/75" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/75" />
+                      </div>
 
-                  {item.url && (
-                    <span className="relative z-10 mt-4 text-[0.8125rem] font-medium text-muted-foreground tabular-nums truncate max-w-[200px]">
-                      {getHostname(item.url)}
-                    </span>
-                  )}
+                      <div className="flex-1 min-w-0 h-7 px-2.5 rounded-full bg-card border border-border/70 flex items-center gap-1.5 text-[0.8125rem] text-muted-foreground">
+                        <Globe
+                          className="w-3.5 h-3.5 shrink-0"
+                          style={{ color: accentColor }}
+                          aria-hidden="true"
+                        />
+                        <span className="truncate tabular-nums">
+                          {item.url ? getHostname(item.url) : item.categoryLabel}
+                        </span>
+                      </div>
+
+                      {item.url ? (
+                        <ArrowUpRight
+                          className="w-4 h-4 shrink-0 text-muted-foreground group-hover/preview:text-foreground transition-colors duration-150"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0"
+                          style={{ backgroundColor: accentColor }}
+                          aria-hidden="true"
+                        />
+                      )}
+                    </div>
+
+                    {/* 본문: 실제 URL이 있으면 실시간 축소 iframe, 없으면 카테고리 프리뷰 */}
+                    {item.url ? (
+                      <LiveSitePreview
+                        url={item.url}
+                        title={item.title}
+                        icon={item.icon}
+                        useFallback={useFallback}
+                        accentColor={accentColor}
+                        shouldLoad={delta >= -1.0 && delta <= 1.15}
+                      />
+                    ) : (
+                      <div className="flex-1 p-3.5 lg:p-4 flex flex-col justify-between gap-3">
+                        <div
+                          className="rounded-xl p-3 border border-border/60 flex items-center gap-3.5"
+                          style={{
+                            background:
+                              "linear-gradient(135deg, var(--card-accent-soft) 0%, rgba(255,255,255,0.68) 100%)",
+                          }}
+                        >
+                          <div
+                            className="w-13 h-13 rounded-2xl bg-card border border-border/80 shadow-[0_10px_24px_-8px_rgba(90,58,16,0.18)] flex items-center justify-center text-[1.65rem] shrink-0"
+                            style={{ color: accentColor }}
+                          >
+                            {useFallback ? (
+                              <Link2 className="w-6 h-6" aria-hidden="true" />
+                            ) : (
+                              <span>{item.icon}</span>
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1 text-left">
+                            <div className="text-[0.8125rem] font-semibold text-foreground truncate">
+                              {item.title}
+                            </div>
+                            <div className="mt-0.5 text-[0.8125rem] text-muted-foreground truncate">
+                              {item.categoryLabel}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2.5 flex-1">
+                          <div className="rounded-xl border border-border/65 bg-background/75 p-3 flex flex-col justify-between">
+                            <div className="flex items-end gap-1.5 h-10" aria-hidden="true">
+                              {[0.45, 0.85, 0.62, 1, 0.55].map((ratio, barIdx) => (
+                                <motion.span
+                                  key={barIdx}
+                                  className="flex-1 rounded-full origin-bottom"
+                                  style={{
+                                    height: `${Math.round(ratio * 100)}%`,
+                                    backgroundColor: accentColor,
+                                    opacity: 0.32 + ratio * 0.55,
+                                  }}
+                                  animate={
+                                    isFront && animateMotion
+                                      ? { scaleY: [0.65, 1, 0.72] }
+                                      : undefined
+                                  }
+                                  transition={
+                                    isFront && animateMotion
+                                      ? {
+                                          duration: 2.1 + barIdx * 0.28,
+                                          repeat: Infinity,
+                                          ease: "easeInOut",
+                                        }
+                                      : undefined
+                                  }
+                                />
+                              ))}
+                            </div>
+                            <span className="mt-2 text-[0.8125rem] font-medium text-muted-foreground text-left">
+                              목차 카드
+                            </span>
+                          </div>
+
+                          <div className="rounded-xl border border-border/65 bg-background/75 p-3 flex flex-col justify-between text-left">
+                            <span
+                              className="text-[1.75rem] font-bold leading-none tabular-nums tracking-tight"
+                              style={{
+                                fontFamily: "var(--font-display)",
+                                color: accentColor,
+                              }}
+                            >
+                              {String(i + 1).padStart(2, "0")}
+                            </span>
+                            <span className="mt-2 text-[0.8125rem] font-medium text-muted-foreground">
+                              총 {String(items.length).padStart(2, "0")}개 중
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="rounded-lg px-3 py-2 bg-secondary/65 border border-border/60 flex items-center justify-between gap-2 text-[0.8125rem]">
+                          <span className="font-medium text-foreground truncate">
+                            도구 등록 시 메인 화면 표시
+                          </span>
+                          <ArrowUpRight
+                            className="w-4 h-4 shrink-0"
+                            style={{ color: accentColor }}
+                            aria-hidden="true"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </motion.article>
             );
